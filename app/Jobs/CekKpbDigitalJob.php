@@ -74,6 +74,10 @@ class CekKpbDigitalJob implements ShouldQueue
                 'description'  => "{$this->fileName} gagal: " . $e->getMessage(),
                 'util'         => 'KPB Digital',
             ]);
+        } finally {
+            if (file_exists($this->path)) {
+                @unlink($this->path);
+            }
         }
     }
 

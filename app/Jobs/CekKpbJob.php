@@ -66,6 +66,10 @@ class CekKpbJob implements ShouldQueue
                 'status' => 'failed',
                 'description' => "$this->fileName gagal: " . $e->getMessage(),
             ]);
+        } finally {
+            if (file_exists($this->path)) {
+                @unlink($this->path);
+            }
         }
     }
 
