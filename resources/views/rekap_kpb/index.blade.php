@@ -48,7 +48,7 @@
                             </svg>
                         </div>
                     </div>
-                
+
                     <p class="relative mt-3 text-[0.75rem] text-slate-500 dark:text-neutral-400">TTPK terakhir yang di-import untuk kategori Dealer (H23 & H123).</p>
                     <div class="mt-4">
                         <button type="button" class="hs-collapse-toggle inline-flex items-center gap-x-1 text-[0.75rem] font-semibold text-slate-500 hover:text-sky-600 focus:outline-none dark:text-neutral-400 dark:hover:text-sky-400" id="collapse-dealer-list" aria-expanded="false" aria-controls="collapse-dealer-list-heading" data-hs-collapse="#collapse-dealer-list-heading">
@@ -626,7 +626,7 @@
                                             <ul class="flex flex-wrap items-center whitespace-nowrap gap-1.5">
                                             <li class="inline-flex items-center relative text-xs text-gray-500 pe-2 last:pe-0 last:after:hidden after:absolute after:top-1/2 after:end-0 after:inline-block after:size-[3px] after:bg-gray-400 after:rounded-full after:-translate-y-1/2 dark:text-neutral-500 dark:after:bg-neutral-600">
                                                 <p class="text-xs text-gray-500 dark:text-neutral-400">
-                                                ${row.ahass_code}
+                                                ${row.no_skpb !== null ? row.no_skpb : row.ahass_code}
                                                 </p>
                                             </li>
                                             </ul>
