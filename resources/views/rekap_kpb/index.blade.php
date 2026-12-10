@@ -668,10 +668,18 @@
                             data: 'ahass_name',
                             name: 'ahass_name',
                             render: function(data, type, row) {
+                                const jenisKpbLabel = row.jenis_kpb
+                                    ? row.jenis_kpb.charAt(0).toUpperCase() + row.jenis_kpb.slice(1).toLowerCase()
+                                    : null;
+                                const jenisKpbBadge = jenisKpbLabel
+                                    ? `<li class="inline-flex items-center relative text-xs text-gray-500 pe-2 last:pe-0 last:after:hidden after:absolute after:top-1/2 after:end-0 after:inline-block after:size-[3px] after:bg-gray-400 after:rounded-full after:-translate-y-1/2 dark:text-neutral-500 dark:after:bg-neutral-600">
+                                            <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[11px] font-medium ${jenisKpbLabel === 'Digital' ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/10 dark:text-sky-400' : 'bg-amber-100 text-amber-800 dark:bg-amber-500/10 dark:text-amber-400'}">
+                                                ${jenisKpbLabel}
+                                            </span>
+                                        </li>`
+                                    : '';
+
                                 return `<div class="flex items-center gap-x-3">
-                                        <span class="relative size-9 shrink-0 bg-gray-100 rounded-full dark:bg-neutral-700">
-                                            <img class="absolute inset-0 size-full object-cover rounded-full px-2 py-2" src="https://images.seeklogo.com/logo-png/31/2/honda-logo-png_seeklogo-310689.png" alt="Post Image">
-                                        </span>
                                         <div class="grow">
                                             <a class="font-medium text-gray-800 underline-offset-2 hover:underline hover:decoration-2 hover:text-indigo-700 focus:outline-hidden focus:underline focus:decoration-2 focus:text-indigo-700 dark:text-neutral-200 dark:hover:text-indigo-400 dark:focus:text-indigo-400" href="#">
                                             ${data}
@@ -682,6 +690,7 @@
                                                 ${row.no_skpb !== null ? row.no_skpb : row.ahass_code}
                                                 </p>
                                             </li>
+                                            ${jenisKpbBadge}
                                             </ul>
                                         </div>
                                     </div>`;
