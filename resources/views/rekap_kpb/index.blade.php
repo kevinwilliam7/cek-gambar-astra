@@ -570,7 +570,7 @@
                         <table id="table1"
                             class="min-w-full divide-y divide-gray-200 border-t border-gray-200 dark:border-neutral-700 dark:divide-neutral-700">
                             <thead id="thead1" class="bg-gray-50 dark:bg-neutral-700/50">
-                                @php($table1_headers = [['', ''], ['Nama Ahass', 'ahass_name'], ['Service ID', 'service_id'], ['Nomor Mesin', 'engine'], ['Tanggal Beli', 'buy_date'], ['Tanggal Service', 'service_date'], ['Jarak Tempuh', 'km'], ['Status Description', 'status_description', ['Nomor Surat', 'no_skpb'], ['No Rangka', 'frame']]])
+                                @php($table1_headers = [['', ''], ['Nama Ahass', 'ahass_name'], ['Service ID', 'service_id'], ['Nomor Mesin', 'engine'], ['Tanggal Beli', 'buy_date'], ['Tanggal Service', 'service_date'], ['Jarak Tempuh', 'km'], ['Status Description', 'status_description'], ['Nomor TTPK', 'ttpk'], ['Tanggal TTPK', 'ttpk_date'], ['Nomor Surat', 'no_skpb'], ['No Rangka', 'frame']])
                                 <tr>
                                     @foreach ($table1_headers as $table1_header)
                                         <th scope="col"
@@ -778,6 +778,36 @@
                                     </span>
                                 </div>
                                 ${data==='Dibayar AHM' ? '' : `<span class="block text-sm text-gray-800 dark:text-neutral-200">${row.unpaid_reason}</span>`}`;
+                            }
+                        },
+                        {
+                            data: 'ttpk',
+                            name: 'ttpk',
+                            render: function(data, type, row) {
+                                return `<span class="text-sm text-gray-800 dark:text-neutral-200">${data ? data : '-'}</span>`;
+                            }
+                        },
+                        {
+                            data: 'ttpk_date',
+                            name: 'ttpk_date',
+                            render: function(data, type, row) {
+                                if (!data) {
+                                    return '-';
+                                }
+                                return `<div class="flex items-center gap-x-3">
+                                        <div class="grow">
+                                            <a class="font-medium text-gray-800 underline-offset-2 hover:underline hover:decoration-2 hover:text-indigo-700 focus:outline-hidden focus:underline focus:decoration-2 focus:text-indigo-700 dark:text-neutral-200 dark:hover:text-indigo-400 dark:focus:text-indigo-400" href="#">
+                                            ${data}
+                                            </a>
+                                            <ul class="flex flex-wrap items-center whitespace-nowrap gap-1.5">
+                                            <li class="inline-flex items-center relative text-xs text-gray-500 pe-2 last:pe-0 last:after:hidden after:absolute after:top-1/2 after:end-0 after:inline-block after:size-[3px] after:bg-gray-400 after:rounded-full after:-translate-y-1/2 dark:text-neutral-500 dark:after:bg-neutral-600">
+                                                <p class="text-xs text-gray-500 dark:text-neutral-400">
+                                                ${formatDate(data)}
+                                                </p>
+                                            </li>
+                                            </ul>
+                                        </div>
+                                    </div>`;
                             }
                         },
                         {
