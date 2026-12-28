@@ -930,6 +930,10 @@
                                 <div class="text-[11px] text-gray-400 dark:text-neutral-500">SKPB: ${r.no_skpb ?? '-'}</div>
                             </td>
                             <td class="px-3 py-2 align-top whitespace-nowrap">
+                                <div class="font-medium text-gray-800 dark:text-neutral-200">${r.no_ttpk ?? '-'}</div>
+                                <div class="text-[11px] text-gray-500 dark:text-neutral-400">Tgl: ${r.tgl_ttpk ? formatDate(r.tgl_ttpk) : '-'}</div>
+                            </td>
+                            <td class="px-3 py-2 align-top whitespace-nowrap">
                                 <div class="font-medium text-gray-800 dark:text-neutral-200">${r.no_faktur_djp ?? '-'}</div>
                                 <div class="text-[11px] text-gray-500 dark:text-neutral-400">${r.no_faktur_sap ?? '-'}</div>
                                 <div class="text-[11px] text-gray-400 dark:text-neutral-500">Tgl: ${r.tgl_faktur ? formatDate(r.tgl_faktur) : '-'} | Sales: ${r.sales_document ?? '-'}</div>
@@ -968,6 +972,7 @@
                                     <tr>
                                         <th class="px-3 py-2 text-left font-medium">Billing Doc</th>
                                         <th class="px-3 py-2 text-left font-medium">Assignment / SKPB</th>
+                                        <th class="px-3 py-2 text-left font-medium">No. / Tgl. TTPK</th>
                                         <th class="px-3 py-2 text-left font-medium">No. Faktur DJP / SAP</th>
                                         <th class="px-3 py-2 text-right font-medium">DPP / PPN</th>
                                         <th class="px-3 py-2 text-right font-medium">Material / Jasa / Pokok</th>
