@@ -65,6 +65,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/ahass', [AhassController::class, 'datatable'])->name('ahass');
         Route::get('/motor', [MotorMotorController::class, 'datatable'])->name('motor');
         Route::get('/rekap-kpb', [RekapKpbController::class, 'datatable'])->name('rekap-kpb');
+        Route::get('/rekap-kpb/faktur-pajak', [RekapKpbController::class, 'getFakturPajak'])->name('rekap-kpb.faktur-pajak');
         Route::get('/cek-kpb', [CekKpbController::class, 'datatable'])->name('cek-kpb');
         Route::get('/cek-kpb-digital', [CekKpbDigitalController::class, 'datatable'])->name('cek-kpb-digital');
         Route::get('/cek-kpb-digital/duplicates', [CekKpbDigitalController::class, 'getDuplicates'])->name('cek-kpb-digital.duplicates');

@@ -20,4 +20,23 @@ class RekapKpb extends Model
     {
         return $this->hasMany(FakturPajakKpb::class, 'no_mesin', 'engine');
     }
+
+    public function fakturPajakKpbsByService()
+    {
+        $suffixMap = [
+            '1' => 'A',
+            '2' => 'B',
+            '3' => 'C',
+            '4' => 'D',
+        ];
+
+        $suffix = $suffixMap[trim((string) $this->service_id)] ?? null;
+
+        return $this->fakturPajakKpbs()
+            ->when(
+                $suffix !== null,
+                fn ($q) => $q->whereRaw('UPPER(RIGHT(TRIM(no_skpb), 1)) = ?', [$suffix]),
+                fn ($q) => $q->whereRaw('1 = 0')
+            );
+    }
 }

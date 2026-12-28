@@ -570,16 +570,19 @@
                         <table id="table1"
                             class="min-w-full divide-y divide-gray-200 border-t border-gray-200 dark:border-neutral-700 dark:divide-neutral-700">
                             <thead id="thead1" class="bg-gray-50 dark:bg-neutral-700/50">
-                                @php($table1_headers = [['', ''], ['Nama Ahass', 'ahass_name'], ['Service ID', 'service_id'], ['Nomor Mesin', 'engine'], ['Tanggal Beli', 'buy_date'], ['Tanggal Service', 'service_date'], ['Jarak Tempuh', 'km'], ['Status Description', 'status_description'], ['Nomor TTPK', 'ttpk'], ['Nomor Surat', 'no_skpb'], ['No Rangka', 'frame'], ['Tanggal TTPK', 'ttpk_date']])
+                                @php($table1_headers = [['', ''], ['__expand__', ''], ['Nama Ahass', 'ahass_name'], ['Service ID', 'service_id'], ['Nomor Mesin', 'engine'], ['Tanggal Beli', 'buy_date'], ['Tanggal Service', 'service_date'], ['Jarak Tempuh', 'km'], ['Status Description', 'status_description'], ['Nomor TTPK', 'ttpk'], ['Nomor Surat', 'no_skpb'], ['No Rangka', 'frame'], ['Tanggal TTPK', 'ttpk_date']])
                                 <tr>
                                     @foreach ($table1_headers as $table1_header)
                                         <th scope="col"
-                                            class="{{ $table1_header[0] === '' ? '' : 'min-w-52' }} {{ $table1_header[0] === 'Action' ? 'text-right justify-end' : 'text-left' }}">
+                                            class="{{ in_array($table1_header[0], ['', '__expand__'], true) ? '' : 'min-w-52' }} {{ $table1_header[0] === 'Action' ? 'text-right justify-end' : 'text-left' }}">
                                             <!-- Sort Dropdown -->
                                             <div class="hs-dropdown relative inline-flex w-full cursor-pointer">
-                                                {!! $table1_header[0] === ''
-                                                    ? view('components.header_checkbox_table_component.index')->render()
-                                                    : '<button id="hs-pro-ptpn" type="button"
+                                                @if ($table1_header[0] === '')
+                                                    {!! view('components.header_checkbox_table_component.index')->render() !!}
+                                                @elseif ($table1_header[0] === '__expand__')
+                                                    <span class="sr-only">Faktur Pajak</span>
+                                                @else
+                                                    {!! '<button id="hs-pro-ptpn" type="button"
                                                                                                                                                                                                                 class="px-5 py-2.5 text-start w-full flex items-center gap-x-1 text-sm text-nowrap whitespace-nowrap font-normal text-gray-500 focus:outline-hidden focus:bg-gray-100 dark:text-neutral-500 dark:focus:bg-neutral-700 ' .
                                                         ($table1_header[0] === 'Action' ? 'justify-end text-right' : 'text-left w-full text-start') .
                                                         '"
@@ -593,6 +596,7 @@
                                                                                                                                                                                                                     <path d="m7 9 5-5 5 5"></path>
                                                                                                                                                                                                                 </svg>
                                                                                                                                                                                                             </button>' !!}
+                                                @endif
                                             </div>
                                             <!-- End Sort Dropdown -->
                                         </th>
@@ -662,6 +666,23 @@
                                 return document.getElementById(
                                         'row-checkbox-table-component')
                                     .innerHTML;
+                            }
+                        },
+                        {
+                            data: 'has_faktur_pajak',
+                            name: 'has_faktur_pajak',
+                            orderable: false,
+                            searchable: false,
+                            className: 'text-center',
+                            render: function(data) {
+                                if (parseInt(data, 10) > 0) {
+                                    return `<button type="button" class="expand-btn inline-flex items-center justify-center size-6 rounded-full bg-indigo-100 hover:bg-indigo-200 text-indigo-600 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 dark:text-indigo-400 transition-colors" title="Lihat Data Faktur Pajak">
+                                        <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                        </svg>
+                                    </button>`;
+                                }
+                                return '';
                             }
                         },
                         {
@@ -875,6 +896,123 @@
                                 'hidden');
                         });
                     table1.draw();
+                });
+
+                function formatRupiah(val) {
+                    if (val === null || val === undefined || val === '') return '-';
+                    const num = Number(val);
+                    if (Number.isNaN(num)) return val;
+                    return 'Rp ' + num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+                }
+
+                function buildFakturPajakChild(rows, parentRow) {
+                    if (!rows.length) {
+                        return `<div class="px-6 py-4 text-xs text-gray-500 dark:text-neutral-400 bg-gray-50 dark:bg-neutral-800/60">
+                            Tidak ada data faktur pajak untuk No. Mesin <strong>${parentRow.engine ?? '-'}</strong> dan Service ID <strong>${parentRow.service_id ?? '-'}</strong>.
+                        </div>`;
+                    }
+
+                    const bodyRows = rows.map(r => {
+                        const isComplete = (r.status_kpb || '').toLowerCase() === 'complete';
+                        const statusClass = isComplete
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-400'
+                            : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-400';
+
+                        return `<tr class="border-t border-gray-200 dark:border-neutral-700 hover:bg-white/70 dark:hover:bg-neutral-800/80">
+                            <td class="px-3 py-2 align-top whitespace-nowrap">
+                                <div class="font-medium text-gray-800 dark:text-neutral-200">${r.billing_doc ?? '-'}</div>
+                                <div class="text-[11px] text-gray-500 dark:text-neutral-400">${r.billing_document ?? '-'}</div>
+                                <div class="text-[11px] text-gray-400 dark:text-neutral-500">Tgl: ${r.tgl_billing ? formatDate(r.tgl_billing) : '-'}</div>
+                            </td>
+                            <td class="px-3 py-2 align-top whitespace-nowrap">
+                                <div class="text-gray-800 dark:text-neutral-200">${r.assignment ?? '-'}</div>
+                                <div class="text-[11px] text-gray-500 dark:text-neutral-400">${r.reference ?? '-'}</div>
+                                <div class="text-[11px] text-gray-400 dark:text-neutral-500">SKPB: ${r.no_skpb ?? '-'}</div>
+                            </td>
+                            <td class="px-3 py-2 align-top whitespace-nowrap">
+                                <div class="font-medium text-gray-800 dark:text-neutral-200">${r.no_faktur_djp ?? '-'}</div>
+                                <div class="text-[11px] text-gray-500 dark:text-neutral-400">${r.no_faktur_sap ?? '-'}</div>
+                                <div class="text-[11px] text-gray-400 dark:text-neutral-500">Tgl: ${r.tgl_faktur ? formatDate(r.tgl_faktur) : '-'} | Sales: ${r.sales_document ?? '-'}</div>
+                            </td>
+                            <td class="px-3 py-2 align-top whitespace-nowrap text-right">
+                                <div class="text-gray-800 dark:text-neutral-200">DPP: ${formatRupiah(r.dpp)}</div>
+                                <div class="text-[11px] text-gray-500 dark:text-neutral-400">PPN: ${formatRupiah(r.ppn)}</div>
+                            </td>
+                            <td class="px-3 py-2 align-top whitespace-nowrap text-right">
+                                <div class="text-[11px] text-gray-600 dark:text-neutral-300">Mat: ${formatRupiah(r.harga_material)}</div>
+                                <div class="text-[11px] text-gray-600 dark:text-neutral-300">Jasa: ${formatRupiah(r.harga_jasa)}</div>
+                                <div class="font-medium text-gray-800 dark:text-neutral-200">Pokok: ${formatRupiah(r.harga_pokok)}</div>
+                            </td>
+                            <td class="px-3 py-2 align-top whitespace-nowrap text-right">
+                                <div class="text-[11px] text-gray-500 dark:text-neutral-400">PPh: ${formatRupiah(r.pph)}</div>
+                                <div class="font-semibold text-indigo-600 dark:text-indigo-400">${formatRupiah(r.total_yang_akan_dibayar)}</div>
+                            </td>
+                            <td class="px-3 py-2 align-top whitespace-nowrap">
+                                <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[11px] font-medium ${statusClass}">
+                                    ${r.status_kpb ?? '-'}
+                                </span>
+                                <div class="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">Clearing AR: ${r.clearing_ar ? formatDate(r.clearing_ar) : '-'}</div>
+                            </td>
+                        </tr>`;
+                    }).join('');
+
+                    return `<div class="p-4 bg-indigo-50/60 dark:bg-neutral-900/60 border-l-4 border-indigo-500">
+                        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                                Detail Faktur Pajak KPB (${rows.length} data) — Mesin: ${parentRow.engine ?? '-'} | Service ID: ${parentRow.service_id ?? '-'}
+                            </span>
+                        </div>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800">
+                            <table class="min-w-full text-xs">
+                                <thead class="bg-gray-50 dark:bg-neutral-700/60 text-gray-500 dark:text-neutral-400">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left font-medium">Billing Doc</th>
+                                        <th class="px-3 py-2 text-left font-medium">Assignment / SKPB</th>
+                                        <th class="px-3 py-2 text-left font-medium">No. Faktur DJP / SAP</th>
+                                        <th class="px-3 py-2 text-right font-medium">DPP / PPN</th>
+                                        <th class="px-3 py-2 text-right font-medium">Material / Jasa / Pokok</th>
+                                        <th class="px-3 py-2 text-right font-medium">PPh / Total Dibayar</th>
+                                        <th class="px-3 py-2 text-left font-medium">Status KPB</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${bodyRows}</tbody>
+                            </table>
+                        </div>
+                    </div>`;
+                }
+
+                $('#table1 tbody').on('click', 'tr .expand-btn', function() {
+                    const btn  = $(this);
+                    const tr   = btn.closest('tr');
+                    const row  = table1.row(tr);
+                    const data = row.data();
+
+                    if (!data || !data.engine || !data.service_id) return;
+
+                    if (row.child.isShown()) {
+                        row.child.hide();
+                        tr.removeClass('dt-hasChild');
+                        btn.find('svg path').attr('d', 'M12 4.5v15m7.5-7.5h-15');
+                        btn.removeClass('bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/20 dark:text-red-400')
+                           .addClass('bg-indigo-100 text-indigo-600 hover:bg-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-400');
+                    } else {
+                        row.child('<div class="px-6 py-3 text-xs text-gray-500 dark:text-neutral-400">Memuat data faktur pajak...</div>').show();
+                        tr.addClass('dt-hasChild');
+                        btn.find('svg path').attr('d', 'M19.5 12h-15');
+                        btn.removeClass('bg-indigo-100 text-indigo-600 hover:bg-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-400')
+                           .addClass('bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/20 dark:text-red-400');
+
+                        $.getJSON('{{ route("datatable.rekap-kpb.faktur-pajak") }}', {
+                            engine: data.engine,
+                            service_id: data.service_id
+                        })
+                        .done(function(rows) {
+                            row.child(buildFakturPajakChild(rows, data)).show();
+                        })
+                        .fail(function() {
+                            row.child('<div class="px-6 py-3 text-xs text-red-500">Gagal memuat data faktur pajak.</div>').show();
+                        });
+                    }
                 });
             });
         });

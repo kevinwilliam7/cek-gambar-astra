@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RekapKpb;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ahass;
+use App\Models\FakturPajakKpb;
 use App\Models\Motor;
 use App\Models\RekapKpb;
 use App\Services\DatatableService;
@@ -254,7 +255,22 @@ class RekapKpbController extends Controller
     // }
 
     public function datatable(Request $request) {
-        $data = RekapKpb::where(function($q) use ($request) {
+        $data = RekapKpb::query()
+            ->select('rekap_kpbs.*')
+            ->selectRaw(
+                "CASE WHEN rekap_kpbs.engine IS NOT NULL AND rekap_kpbs.service_id IN ('1', '2', '3', '4') AND EXISTS (
+                    SELECT 1 FROM faktur_pajak_kpbs fp
+                    WHERE fp.no_mesin = rekap_kpbs.engine
+                      AND CASE UPPER(RIGHT(TRIM(fp.no_skpb), 1))
+                              WHEN 'A' THEN '1'
+                              WHEN 'B' THEN '2'
+                              WHEN 'C' THEN '3'
+                              WHEN 'D' THEN '4'
+                          END = rekap_kpbs.service_id
+                      AND fp.deleted_at IS NULL
+                ) THEN 1 ELSE 0 END as has_faktur_pajak"
+            )
+            ->where(function($q) use ($request) {
             if ($request->filled('status_description')) {
                 $q->whereIn('status_description', $request->input('status_description', []));
             }
@@ -297,5 +313,60 @@ class RekapKpbController extends Controller
         });
         return DataTables::of($data)
             ->make(true);
+    }
+
+    public function getFakturPajak(Request $request)
+    {
+        $suffixMap = [
+            '1' => 'A',
+            '2' => 'B',
+            '3' => 'C',
+            '4' => 'D',
+        ];
+
+        $engine    = trim((string) $request->input('engine', ''));
+        $serviceId = trim((string) $request->input('service_id', ''));
+        $suffix    = $suffixMap[$serviceId] ?? null;
+
+        if ($engine === '' || $suffix === null) {
+            return response()->json([]);
+        }
+
+        $rows = FakturPajakKpb::query()
+            ->where('no_mesin', $engine)
+            ->whereRaw('UPPER(RIGHT(TRIM(no_skpb), 1)) = ?', [$suffix])
+            ->orderBy('billing_doc')
+            ->get([
+                'id',
+                'dealer',
+                'kode_ahass',
+                'no_mesin',
+                'billing_doc',
+                'tgl_billing',
+                'billing_document',
+                'assignment',
+                'reference',
+                'dpp',
+                'ppn',
+                'no_skpb',
+                'tgl_skpb',
+                'no_ttpk',
+                'tgl_ttpk',
+                'clearing_ar',
+                'sales_document',
+                'tgl_faktur',
+                'no_faktur_djp',
+                'no_faktur_sap',
+                'harga_material',
+                'harga_jasa',
+                'harga_pokok',
+                'ppn_pokok',
+                'harga_pokok_ppn',
+                'pph',
+                'total_yang_akan_dibayar',
+                'status_kpb',
+            ]);
+
+        return response()->json($rows);
     }
 }
