@@ -5,6 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title')</title>
+    <script>
+        (function () {
+            const html = document.documentElement;
+            const theme = localStorage.getItem('hs_theme');
+            const isLightOrAuto = theme === 'light' || theme === 'default' || (theme === 'auto' && !window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const isDarkOrAuto = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+            if (isLightOrAuto) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+            } else if (isDarkOrAuto) {
+                html.classList.remove('light');
+                html.classList.add('dark');
+            }
+        })();
+    </script>
     @yield('css')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
