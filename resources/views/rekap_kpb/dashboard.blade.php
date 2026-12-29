@@ -3,7 +3,7 @@
 @section('main-content')
     <div
         class="relative px-2 sm:px-5 py-5
-        before:absolute before:top-0 before:start-0 before:-z-1 before:w-full before:h-80 before:bg-gradient-to-br before:from-slate-900 before:via-slate-900 before:to-indigo-950 dark:before:from-slate-950 dark:before:to-slate-950
+        before:absolute before:top-0 before:start-0 before:-z-1 before:w-full before:h-80 before:bg-gradient-to-b before:from-slate-900 before:via-slate-900 before:to-indigo-950 dark:before:from-slate-900 dark:before:via-slate-900 dark:before:to-slate-950
         animate-slide-down">
         <div class="max-w-7xl mx-auto flex flex-col gap-y-5 pt-4 md:pt-10">
             <!-- Header -->
@@ -233,7 +233,7 @@
                     <!-- Clear Filters -->
                     <div class="ml-auto flex items-center">
                         <button type="button" id="clear-filters"
-                            class="py-1.5 px-3.5 text-xs font-semibold rounded-full border border-white/20 bg-white/5 text-slate-200 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-400/40 transition-colors">
+                            class="py-1.5 px-3.5 text-xs font-semibold rounded-full border border-white/20 bg-white/10 text-white hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-400/40 transition-colors">
                             Clear
                         </button>
                     </div>

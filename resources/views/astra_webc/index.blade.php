@@ -3,7 +3,7 @@
 @section('main-content')
     <div
         class="relative px-2 sm:px-5 py-5
-     before:absolute before:top-0 before:start-0 before:-z-1 before:w-full before:h-112.5 before:bg-slate-900 dark:before:bg-slate-950
+     before:absolute before:top-0 before:start-0 before:-z-1 before:w-full before:h-112.5 before:bg-slate-900 dark:before:bg-slate-900
      animate-slide-down">
         <div class="max-w-max mx-auto flex flex-col gap-y-5 pt-4 md:pt-16">
             <!-- Header -->

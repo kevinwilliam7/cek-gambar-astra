@@ -1,6 +1,6 @@
 <!-- ========== HEADER ========== -->
 <header
-    class="flex flex-wrap md:justify-start md:flex-nowrap z-50 bg-slate-900 px-2 sm:px-5 xl:px-0 dark:bg-slate-950">
+    class="flex flex-wrap md:justify-start md:flex-nowrap z-50 bg-slate-900 px-2 sm:px-5 xl:px-0 dark:bg-slate-900">
     <div class="max-w-7xl flex flex-wrap basis-full items-center w-full mx-auto py-2.5">
         <div class="md:order-1 md:w-42 flex items-center">
             <!-- Logo -->
