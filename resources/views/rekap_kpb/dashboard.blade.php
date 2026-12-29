@@ -539,8 +539,11 @@
                             <h4 class="text-sm font-semibold text-gray-800 dark:text-white">
                                 Grafik Jumlah per AHASS <span id="modal-chart-note" class="text-xs font-normal text-gray-500 dark:text-neutral-400"></span>
                             </h4>
+                            <span class="inline-flex items-center py-0.5 px-2.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-0">
+                                Klik batang atau baris tabel untuk buka data di Rekap KPB
+                            </span>
                         </div>
-                        <div id="chart-ahass-detail"></div>
+                        <div id="chart-ahass-detail" class="cursor-pointer"></div>
                     </div>
 
                     <!-- Tabel Semua AHASS -->
@@ -616,6 +619,7 @@
             let latestPayload = null;
             let modalAhassRows = [];
             let modalAhassGrandTotal = 0;
+            let currentModalContext = null;
 
             const monthFullNames = [
                 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -641,6 +645,30 @@
                 if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) closeAhassModal();
             });
 
+            function goToRekapKpb(ahassCode, ahassName = '') {
+                if (!currentModalContext || !ahassCode) return;
+
+                const params = new URLSearchParams({
+                    ahass_code: ahassCode,
+                    ahass_name: ahassName,
+                    ttpk_year: currentModalContext.year,
+                    ttpk_month: currentModalContext.month,
+                });
+
+                if (currentModalContext.status === 'diterima') {
+                    params.append('status_description[]', 'Dibayar AHM');
+                } else if (currentModalContext.status === 'ditolak') {
+                    params.append('status_description[]', 'Tidak Dibayar');
+                }
+
+                if (currentModalContext.jenis_kpb && currentModalContext.jenis_kpb !== 'all') {
+                    params.set('jenis_kpb', currentModalContext.jenis_kpb);
+                }
+
+                appendFilterParams(params);
+                window.location.href = `{{ route('rekap-kpb.index') }}?${params.toString()}`;
+            }
+
             function renderAhassModalTable(keyword = '') {
                 const q = keyword.trim().toLowerCase();
                 const filtered = q === ''
@@ -659,9 +687,10 @@
 
                 tbody.innerHTML = filtered.map((r, idx) => {
                     const pct = modalAhassGrandTotal > 0 ? ((r.total / modalAhassGrandTotal) * 100).toFixed(2) : '0.00';
-                    return `<tr class="hover:bg-gray-50 dark:hover:bg-neutral-700/30">
+                    return `<tr class="modal-ahass-row cursor-pointer hover:bg-indigo-50/70 dark:hover:bg-neutral-700/40 transition-colors"
+                        data-ahass-code="${r.ahass_code ?? ''}" data-ahass-name="${(r.ahass_name ?? '').replace(/"/g, '&quot;')}">
                         <td class="px-3 py-2 text-gray-400">${idx + 1}</td>
-                        <td class="px-3 py-2 font-mono font-medium">${r.ahass_code ?? '-'}</td>
+                        <td class="px-3 py-2 font-mono font-medium text-indigo-600 dark:text-indigo-400">${r.ahass_code ?? '-'}</td>
                         <td class="px-3 py-2 font-medium">${r.ahass_name ?? '-'}</td>
                         <td class="px-3 py-2 text-gray-500 dark:text-neutral-400">${r.wilayah ?? '-'}</td>
                         <td class="px-3 py-2">${r.jenis_dealer ?? '-'}</td>
@@ -669,6 +698,12 @@
                         <td class="px-3 py-2 text-right text-gray-500 dark:text-neutral-400 tabular-nums">${pct}%</td>
                     </tr>`;
                 }).join('');
+
+                tbody.querySelectorAll('.modal-ahass-row').forEach(tr => {
+                    tr.addEventListener('click', () => {
+                        goToRekapKpb(tr.dataset.ahassCode, tr.dataset.ahassName);
+                    });
+                });
             }
 
             modalSearchEl.addEventListener('input', (e) => {
@@ -676,6 +711,7 @@
             });
 
             async function openAhassDetailModal({ year, month, status, jenis_kpb, label }) {
+                currentModalContext = { year, month, status, jenis_kpb, label };
                 modalEl.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
                 modalSearchEl.value = '';
@@ -737,6 +773,13 @@
                             toolbar: { show: true },
                             background: 'transparent',
                             fontFamily: 'inherit',
+                            events: {
+                                dataPointSelection: (event, chartContext, config) => {
+                                    const item = topRows[config.dataPointIndex];
+                                    if (!item) return;
+                                    goToRekapKpb(item.ahass_code, item.ahass_name);
+                                },
+                            },
                         },
                         theme: { mode: themeMode },
                         series: [{

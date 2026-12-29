@@ -272,7 +272,7 @@ class RekapKpbController extends Controller
             )
             ->where(function($q) use ($request) {
             if ($request->filled('status_description')) {
-                $q->whereIn('status_description', $request->input('status_description', []));
+                $q->whereIn('rekap_kpbs.status_description', $request->input('status_description', []));
             }
             if ($request->filled('type_motor')) {
                 $values = $request->input('type_motor', []);
@@ -280,19 +280,19 @@ class RekapKpbController extends Controller
 
                 $q->where(function ($query) use ($motor) {
                     foreach ($motor as $val) {
-                        $query->orWhere('engine', 'ILIKE', "%{$val}%");
+                        $query->orWhere('rekap_kpbs.engine', 'ILIKE', "%{$val}%");
                     }
                 });
             }
             if ($request->filled('service_id')) {
-                $q->whereIn('service_id', $request->input('service_id', []));
+                $q->whereIn('rekap_kpbs.service_id', $request->input('service_id', []));
             }
             if ($request->filled('tahun')) {
                 $values = $request->input('tahun', []);
 
                 $q->where(function ($query) use ($values) {
                     foreach ($values as $val) {
-                        $query->orWhere('month', 'ILIKE', "%_{$val}");
+                        $query->orWhere('rekap_kpbs.month', 'ILIKE', "%_{$val}");
                     }
                 });
             }
@@ -301,7 +301,7 @@ class RekapKpbController extends Controller
 
                 $q->where(function ($query) use ($values) {
                     foreach ($values as $val) {
-                        $query->orWhere('month', 'ILIKE', "{$val}_%");
+                        $query->orWhere('rekap_kpbs.month', 'ILIKE', "{$val}_%");
                     }
                 });
             }
@@ -309,6 +309,48 @@ class RekapKpbController extends Controller
                 $q->whereHas('ahass', function ($query) use ($request) {
                     $query->whereIn('jenis_dealer', $request->input('jenis_dealer', []));
                 });
+            }
+            if ($request->filled('kategori_dealer')) {
+                $kategori = array_values(array_filter((array) $request->input('kategori_dealer', []), fn ($v) => in_array($v, ['dealer', 'so'], true)));
+                if (count($kategori) === 1) {
+                    $q->whereHas('ahass', function ($query) use ($kategori) {
+                        if ($kategori[0] === 'dealer') {
+                            $query->whereIn('jenis_dealer', ['H23', 'H123']);
+                        } else {
+                            $query->whereNotIn('jenis_dealer', ['H23', 'H123']);
+                        }
+                    });
+                }
+            }
+            if ($request->filled('ahass_code')) {
+                $q->where('rekap_kpbs.ahass_code', trim((string) $request->input('ahass_code')));
+            }
+            if ($request->filled('ttpk_year') && is_numeric($request->input('ttpk_year'))) {
+                $ttpkYear  = (int) $request->input('ttpk_year');
+                $ttpkMonth = $request->input('ttpk_month', 'all');
+
+                if ($ttpkMonth !== 'all' && is_numeric($ttpkMonth) && (int) $ttpkMonth >= 1 && (int) $ttpkMonth <= 12) {
+                    $startCarbon = Carbon::createFromDate($ttpkYear, (int) $ttpkMonth, 1)->startOfDay();
+                    $startDate   = $startCarbon->format('Y-m-d');
+                    $endDate     = $startCarbon->copy()->addMonth()->format('Y-m-d');
+                } else {
+                    $startDate = sprintf('%04d-01-01', $ttpkYear);
+                    $endDate   = sprintf('%04d-01-01', $ttpkYear + 1);
+                }
+
+                $q->whereNotNull('rekap_kpbs.ttpk_date')
+                    ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
+                    ->where('rekap_kpbs.ttpk_date', '<', $endDate);
+            }
+            if ($request->filled('jenis_kpb')) {
+                $jk = strtolower(trim((string) $request->input('jenis_kpb')));
+                if ($jk === 'fisik') {
+                    $q->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik'");
+                } elseif ($jk === 'digital') {
+                    $q->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital'");
+                } elseif ($jk === 'tanpa_jenis') {
+                    $q->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital')");
+                }
             }
         });
         return DataTables::of($data)

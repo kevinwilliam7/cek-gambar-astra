@@ -568,6 +568,16 @@
                         </div>
                     </div>
                     <!-- End Grid -->
+
+                    <!-- Banner Filter Drilldown dari Dashboard -->
+                    <div id="dashboard-drilldown-banner"
+                        class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300">
+                        <div id="dashboard-drilldown-text" class="flex flex-wrap items-center gap-1.5"></div>
+                        <button type="button" id="reset-drilldown-btn"
+                            class="py-1 px-2.5 rounded-lg bg-white text-indigo-700 border border-indigo-200 font-semibold hover:bg-indigo-100 dark:bg-neutral-800 dark:text-indigo-300 dark:border-neutral-700">
+                            Reset Filter Dashboard
+                        </button>
+                    </div>
                 </div>
                 <!-- End Body -->
 
@@ -641,6 +651,69 @@
     <script>
         window.addEventListener('load', () => {
             $(document).ready(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                let drilldownFilters = {
+                    ahass_code: urlParams.get('ahass_code') || '',
+                    ahass_name: urlParams.get('ahass_name') || '',
+                    ttpk_year: urlParams.get('ttpk_year') || '',
+                    ttpk_month: urlParams.get('ttpk_month') || '',
+                    jenis_kpb: urlParams.get('jenis_kpb') || '',
+                    kategori_dealer: urlParams.getAll('kategori_dealer[]'),
+                };
+
+                // Pre-check checkbox filter sesuai query parameter dari Dashboard
+                ['status_description', 'service_id', 'type_motor', 'jenis_dealer'].forEach(name => {
+                    const vals = urlParams.getAll(`${name}[]`);
+                    if (vals.length) {
+                        document.querySelectorAll(`input[name="${name}"]`).forEach(cb => {
+                            if (vals.includes(cb.value)) cb.checked = true;
+                        });
+                        const indicator = document.getElementById(`indicator-${name}`);
+                        if (indicator) indicator.classList.remove('hidden');
+                    }
+                });
+
+                const monthNames = [
+                    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                ];
+
+                function renderDrilldownBanner() {
+                    const banner = document.getElementById('dashboard-drilldown-banner');
+                    const textEl = document.getElementById('dashboard-drilldown-text');
+                    const parts = [];
+
+                    if (drilldownFilters.ahass_code) {
+                        const label = drilldownFilters.ahass_name
+                            ? `${drilldownFilters.ahass_code} — ${drilldownFilters.ahass_name}`
+                            : drilldownFilters.ahass_code;
+                        parts.push(`<span class="px-2 py-0.5 rounded-full bg-white dark:bg-neutral-800 border border-indigo-200 dark:border-neutral-700 font-medium">AHASS: ${label}</span>`);
+                    }
+                    if (drilldownFilters.ttpk_year) {
+                        const m = Number(drilldownFilters.ttpk_month);
+                        const period = (m >= 1 && m <= 12) ? `${monthNames[m - 1]} ${drilldownFilters.ttpk_year}` : `Tahun ${drilldownFilters.ttpk_year}`;
+                        parts.push(`<span class="px-2 py-0.5 rounded-full bg-white dark:bg-neutral-800 border border-indigo-200 dark:border-neutral-700 font-medium">TTPK: ${period}</span>`);
+                    }
+                    if (drilldownFilters.jenis_kpb) {
+                        const jkLabel = drilldownFilters.jenis_kpb === 'tanpa_jenis'
+                            ? 'Belum Terkategori'
+                            : drilldownFilters.jenis_kpb.charAt(0).toUpperCase() + drilldownFilters.jenis_kpb.slice(1);
+                        parts.push(`<span class="px-2 py-0.5 rounded-full bg-white dark:bg-neutral-800 border border-indigo-200 dark:border-neutral-700 font-medium">Jenis: ${jkLabel}</span>`);
+                    }
+                    if (drilldownFilters.kategori_dealer && drilldownFilters.kategori_dealer.length === 1) {
+                        const kat = drilldownFilters.kategori_dealer[0] === 'dealer' ? 'Dealer (H23 & H123)' : 'SO';
+                        parts.push(`<span class="px-2 py-0.5 rounded-full bg-white dark:bg-neutral-800 border border-indigo-200 dark:border-neutral-700 font-medium">Kategori: ${kat}</span>`);
+                    }
+
+                    if (parts.length) {
+                        textEl.innerHTML = `<strong class="me-1">Filter Dashboard:</strong>` + parts.join('');
+                        banner.classList.remove('hidden');
+                    } else {
+                        banner.classList.add('hidden');
+                    }
+                }
+                renderDrilldownBanner();
+
                 let table1 = $('#table1').DataTable({
                     processing: true,
                     serverSide: true,
@@ -664,6 +737,16 @@
                                 'input[name="bulan"]:checked')).map(cb => cb.value);
                             d.jenis_dealer = Array.from(document.querySelectorAll(
                                 'input[name="jenis_dealer"]:checked')).map(cb => cb.value);
+
+                            if (drilldownFilters.ahass_code) d.ahass_code = drilldownFilters.ahass_code;
+                            if (drilldownFilters.ttpk_year) {
+                                d.ttpk_year = drilldownFilters.ttpk_year;
+                                d.ttpk_month = drilldownFilters.ttpk_month || 'all';
+                            }
+                            if (drilldownFilters.jenis_kpb) d.jenis_kpb = drilldownFilters.jenis_kpb;
+                            if (drilldownFilters.kategori_dealer && drilldownFilters.kategori_dealer.length) {
+                                d.kategori_dealer = drilldownFilters.kategori_dealer;
+                            }
                         }
                     },
                     columns: [{
@@ -889,23 +972,41 @@
                         });
                     });
 
-                //Untuk Clear Filter Button
-                document.getElementById('clear-filters').addEventListener('click', function() {
+                function resetAllFilters() {
                     // Uncheck semua checkbox
                     document.querySelectorAll(
-                        'input[type="checkbox"][name="service_id"], input[type="checkbox"][name="type_motor"], input[type="checkbox"][name="status_description"], input[type="checkbox"][name="tahun"], input[type="checkbox"][name="bulan"][name="jenis_dealer"]'
+                        'input[type="checkbox"][name="service_id"], input[type="checkbox"][name="type_motor"], input[type="checkbox"][name="status_description"], input[type="checkbox"][name="tahun"], input[type="checkbox"][name="bulan"], input[type="checkbox"][name="jenis_dealer"]'
                     ).forEach(cb => {
                         cb.checked = false;
                     });
 
                     // Sembunyikan semua indicator
-                    ['service_id', 'type_motor', 'status_description', 'tahun', 'bulan'].forEach(
+                    ['service_id', 'type_motor', 'status_description', 'tahun', 'bulan', 'jenis_dealer'].forEach(
                         field => {
-                            document.getElementById(`indicator-${field}`).classList.add(
-                                'hidden');
+                            const el = document.getElementById(`indicator-${field}`);
+                            if (el) el.classList.add('hidden');
                         });
+
+                    drilldownFilters = {
+                        ahass_code: '',
+                        ahass_name: '',
+                        ttpk_year: '',
+                        ttpk_month: '',
+                        jenis_kpb: '',
+                        kategori_dealer: [],
+                    };
+                    renderDrilldownBanner();
+
+                    if (window.location.search) {
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    }
+
                     table1.draw();
-                });
+                }
+
+                //Untuk Clear Filter Button & Reset Dashboard Drilldown
+                document.getElementById('clear-filters').addEventListener('click', resetAllFilters);
+                document.getElementById('reset-drilldown-btn').addEventListener('click', resetAllFilters);
 
                 function formatRupiah(val) {
                     if (val === null || val === undefined || val === '') return '-';
