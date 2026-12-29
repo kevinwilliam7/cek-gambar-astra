@@ -37,10 +37,10 @@
             </div>
             <!-- End Header -->
 
-            <!-- Filter Bar Card (style seperti Rekap KPB) -->
-            <div class="relative z-40 bg-white border border-slate-200/80 shadow-lg shadow-slate-900/5 rounded-2xl py-3.5 px-5 dark:bg-neutral-800 dark:border-neutral-700">
+            <!-- Filter Bar (menyatu dengan latar belakang) -->
+            <div class="relative z-40 py-1">
                 <div class="flex flex-wrap items-center gap-2 md:gap-2.5">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-400 me-1">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-300 me-1">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
                         </svg>
@@ -49,18 +49,18 @@
                     <!-- Dropdown Tahun TTPK -->
                     <div class="hs-dropdown [--auto-close:inside] inline-block">
                         <button id="dash-dd-year" type="button"
-                            class="hs-dropdown-toggle py-1 px-3 flex items-center gap-x-1 border border-gray-200 text-sm text-start text-gray-800 rounded-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-700 dark:focus:bg-neutral-700"
+                            class="hs-dropdown-toggle py-1.5 px-3.5 flex items-center gap-x-1.5 border border-white/20 bg-white/10 text-sm text-start text-white rounded-full hover:bg-white/20 focus:outline-hidden focus:bg-white/20 transition-colors"
                             aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown Tahun TTPK">
                             <span>Tahun TTPK: <strong id="label-year">{{ $defaultYear }}</strong></span>
-                            <span id="indicator-year" class="hidden relative flex h-2 w-2 ms-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-yellow-600"></span>
+                            <span id="indicator-year" class="hidden relative flex h-2 w-2 ms-1">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-300 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-yellow-400"></span>
                             </span>
                             <svg class="shrink-0 size-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
                         </button>
-                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-56 hidden z-30 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
+                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-56 hidden z-50 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
                             role="menu" aria-orientation="vertical" aria-labelledby="dash-dd-year">
                             <div class="p-3 space-y-0.5">
                                 @foreach ($years as $year)
@@ -79,18 +79,18 @@
                     <!-- Dropdown Service ID -->
                     <div class="hs-dropdown [--auto-close:inside] inline-block">
                         <button id="dash-dd-service" type="button"
-                            class="hs-dropdown-toggle py-1 px-3 flex items-center gap-x-1 border border-gray-200 text-sm text-start text-gray-800 rounded-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-700 dark:focus:bg-neutral-700"
+                            class="hs-dropdown-toggle py-1.5 px-3.5 flex items-center gap-x-1.5 border border-white/20 bg-white/10 text-sm text-start text-white rounded-full hover:bg-white/20 focus:outline-hidden focus:bg-white/20 transition-colors"
                             aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown Service ID">
                             Service ID
-                            <span id="indicator-service_id" class="hidden relative flex h-2 w-2 ms-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-600"></span>
+                            <span id="indicator-service_id" class="hidden relative flex h-2 w-2 ms-1">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-300 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-400"></span>
                             </span>
                             <svg class="shrink-0 size-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
                         </button>
-                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-56 hidden z-30 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
+                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-56 hidden z-50 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
                             role="menu" aria-orientation="vertical" aria-labelledby="dash-dd-service">
                             <div class="p-3 space-y-0.5">
                                 @foreach ($serviceIds as $sid)
@@ -108,18 +108,18 @@
                     <!-- Dropdown Type Motor -->
                     <div class="hs-dropdown [--auto-close:inside] inline-block">
                         <button id="dash-dd-motor" type="button"
-                            class="hs-dropdown-toggle py-1 px-3 flex items-center gap-x-1 border border-gray-200 text-sm text-start text-gray-800 rounded-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-700 dark:focus:bg-neutral-700"
+                            class="hs-dropdown-toggle py-1.5 px-3.5 flex items-center gap-x-1.5 border border-white/20 bg-white/10 text-sm text-start text-white rounded-full hover:bg-white/20 focus:outline-hidden focus:bg-white/20 transition-colors"
                             aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown Type Motor">
                             Type Motor
-                            <span id="indicator-type_motor" class="hidden relative flex h-2 w-2 ms-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-600"></span>
+                            <span id="indicator-type_motor" class="hidden relative flex h-2 w-2 ms-1">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-300 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span>
                             </span>
                             <svg class="shrink-0 size-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
                         </button>
-                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-full max-w-xs hidden z-30 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
+                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-full max-w-xs hidden z-50 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
                             role="menu" aria-orientation="vertical" aria-labelledby="dash-dd-motor">
                             <div class="p-4 max-h-72 overflow-y-auto">
                                 <div class="mx-px grid grid-cols-3 gap-2">
@@ -142,18 +142,18 @@
                     <!-- Dropdown Jenis KPB -->
                     <div class="hs-dropdown [--auto-close:inside] inline-block">
                         <button id="dash-dd-jenis-kpb" type="button"
-                            class="hs-dropdown-toggle py-1 px-3 flex items-center gap-x-1 border border-gray-200 text-sm text-start text-gray-800 rounded-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-700 dark:focus:bg-neutral-700"
+                            class="hs-dropdown-toggle py-1.5 px-3.5 flex items-center gap-x-1.5 border border-white/20 bg-white/10 text-sm text-start text-white rounded-full hover:bg-white/20 focus:outline-hidden focus:bg-white/20 transition-colors"
                             aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown Jenis KPB">
                             Jenis KPB
-                            <span id="indicator-jenis_kpb" class="hidden relative flex h-2 w-2 ms-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-600"></span>
+                            <span id="indicator-jenis_kpb" class="hidden relative flex h-2 w-2 ms-1">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-300 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-400"></span>
                             </span>
                             <svg class="shrink-0 size-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
                         </button>
-                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-60 hidden z-30 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
+                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-60 hidden z-50 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
                             role="menu" aria-orientation="vertical" aria-labelledby="dash-dd-jenis-kpb">
                             <div class="p-3 space-y-0.5">
                                 @foreach (['fisik' => 'Fisik', 'digital' => 'Digital', 'tanpa_jenis' => 'Belum Terkategori'] as $jkKey => $jkLabel)
@@ -171,18 +171,18 @@
                     <!-- Dropdown Kategori Dealer/SO -->
                     <div class="hs-dropdown [--auto-close:inside] inline-block">
                         <button id="dash-dd-kategori" type="button"
-                            class="hs-dropdown-toggle py-1 px-3 flex items-center gap-x-1 border border-gray-200 text-sm text-start text-gray-800 rounded-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-700 dark:focus:bg-neutral-700"
+                            class="hs-dropdown-toggle py-1.5 px-3.5 flex items-center gap-x-1.5 border border-white/20 bg-white/10 text-sm text-start text-white rounded-full hover:bg-white/20 focus:outline-hidden focus:bg-white/20 transition-colors"
                             aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown Kategori">
                             Kategori
-                            <span id="indicator-kategori_dealer" class="hidden relative flex h-2 w-2 ms-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
+                            <span id="indicator-kategori_dealer" class="hidden relative flex h-2 w-2 ms-1">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-300 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-400"></span>
                             </span>
                             <svg class="shrink-0 size-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
                         </button>
-                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-60 hidden z-30 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
+                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-60 hidden z-50 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
                             role="menu" aria-orientation="vertical" aria-labelledby="dash-dd-kategori">
                             <div class="p-3 space-y-0.5">
                                 <label for="dash-kat-dealer"
@@ -204,18 +204,18 @@
                     <!-- Dropdown Jenis Dealer -->
                     <div class="hs-dropdown [--auto-close:inside] inline-block">
                         <button id="dash-dd-jenis-dealer" type="button"
-                            class="hs-dropdown-toggle py-1 px-3 flex items-center gap-x-1 border border-gray-200 text-sm text-start text-gray-800 rounded-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-700 dark:focus:bg-neutral-700"
+                            class="hs-dropdown-toggle py-1.5 px-3.5 flex items-center gap-x-1.5 border border-white/20 bg-white/10 text-sm text-start text-white rounded-full hover:bg-white/20 focus:outline-hidden focus:bg-white/20 transition-colors"
                             aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown Jenis Dealer">
                             Jenis Dealer
-                            <span id="indicator-jenis_dealer" class="hidden relative flex h-2 w-2 ms-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-purple-600"></span>
+                            <span id="indicator-jenis_dealer" class="hidden relative flex h-2 w-2 ms-1">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-300 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-purple-400"></span>
                             </span>
                             <svg class="shrink-0 size-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
                         </button>
-                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-56 hidden z-30 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
+                        <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 w-56 hidden z-50 bg-white rounded-xl shadow-xl border border-gray-100 dark:border-neutral-800 dark:bg-neutral-900"
                             role="menu" aria-orientation="vertical" aria-labelledby="dash-dd-jenis-dealer">
                             <div class="p-3 max-h-64 overflow-y-auto space-y-0.5">
                                 @foreach ($jenisDealers as $jd)
@@ -233,13 +233,13 @@
                     <!-- Clear Filters -->
                     <div class="ml-auto flex items-center">
                         <button type="button" id="clear-filters"
-                            class="py-1.5 px-3.5 text-xs font-semibold rounded-full border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700">
+                            class="py-1.5 px-3.5 text-xs font-semibold rounded-full border border-white/20 bg-white/5 text-slate-200 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-400/40 transition-colors">
                             Clear
                         </button>
                     </div>
                 </div>
             </div>
-            <!-- End Filter Bar Card -->
+            <!-- End Filter Bar -->
 
             <!-- KPI Cards -->
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
