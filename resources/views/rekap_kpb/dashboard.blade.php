@@ -3,30 +3,49 @@
 @section('main-content')
     <div
         class="relative px-2 sm:px-5 py-5
-        before:absolute before:top-0 before:start-0 before:-z-1 before:w-full before:h-112.5 before:bg-slate-900 dark:before:bg-slate-950
+        before:absolute before:top-0 before:start-0 before:-z-1 before:w-full before:h-80 before:bg-gradient-to-br before:from-slate-900 before:via-slate-900 before:to-indigo-950 dark:before:from-slate-950 dark:before:to-slate-950
         animate-slide-down">
-        <div class="max-w-7xl mx-auto flex flex-col gap-y-5 pt-4 md:pt-12">
+        <div class="max-w-7xl mx-auto flex flex-col gap-y-5 pt-4 md:pt-10">
             <!-- Header -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <div class="flex items-center gap-2 text-xs text-indigo-300 font-semibold uppercase tracking-wider mb-1">
-                        <span>Home</span>
-                        <span>/</span>
-                        <a href="{{ route('rekap-kpb.index') }}" class="hover:underline">Rekap KPB</a>
+                    <div class="flex items-center gap-2 text-xs text-indigo-300 font-semibold uppercase tracking-wider mb-1.5">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/10 text-indigo-200">
+                            <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                            Home
+                        </span>
+                        <span class="text-white/40">/</span>
+                        <a href="{{ route('rekap-kpb.index') }}" class="text-white/70 hover:text-white transition-colors">Rekap KPB</a>
                     </div>
-                    <h1 class="text-2xl md:text-3xl font-semibold text-white">
+                    <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">
                         Dashboard KPB Fisik & Digital
                     </h1>
-                    <p class="text-sm text-white/70 mt-1">
-                        Monitoring jumlah klaim KPB Fisik & Digital yang Diterima AHM dan Ditolak AHM per bulan berdasarkan Tanggal TTPK (<code class="text-indigo-200">ttpk_date</code>)
+                    <p class="text-sm text-slate-300 mt-1">
+                        Monitoring klaim KPB Fisik, Digital & Belum Terkategori yang Diterima AHM dan Ditolak AHM per bulan berdasarkan <code class="px-1.5 py-0.5 rounded bg-white/10 text-indigo-200 text-xs">ttpk_date</code>
                     </p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="{{ route('rekap-kpb.index') }}"
+                        class="inline-flex items-center gap-x-2 py-2 px-4 text-xs font-semibold rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm transition-all">
+                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 0 1-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0 1 12 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125" />
+                        </svg>
+                        Buka Data Rekap KPB
+                    </a>
                 </div>
             </div>
             <!-- End Header -->
 
             <!-- Filter Bar Card (style seperti Rekap KPB) -->
-            <div class="bg-white border border-gray-200 shadow-xs rounded-xl py-3.5 px-5 dark:bg-neutral-800 dark:border-neutral-700">
+            <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-900/5 rounded-2xl py-3.5 px-5 dark:bg-neutral-800 dark:border-neutral-700">
                 <div class="flex flex-wrap items-center gap-2 md:gap-2.5">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-400 me-1">
+                        <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+                        </svg>
+                        Filter
+                    </span>
                     <!-- Dropdown Tahun TTPK -->
                     <div class="hs-dropdown [--auto-close:inside] inline-block">
                         <button id="dash-dd-year" type="button"
@@ -214,7 +233,7 @@
                     <!-- Clear Filters -->
                     <div class="ml-auto flex items-center">
                         <button type="button" id="clear-filters"
-                            class="py-1 px-3 text-sm rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700">
+                            class="py-1.5 px-3.5 text-xs font-semibold rounded-full border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700">
                             Clear
                         </button>
                     </div>
@@ -225,175 +244,254 @@
             <!-- KPI Cards -->
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <!-- Fisik Diterima -->
-                <div class="rounded-2xl border border-slate-200/60 bg-white/90 backdrop-blur-xl p-5 shadow-sm dark:border-neutral-700/60 dark:bg-neutral-800/90">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                            Fisik — Diterima AHM
-                        </p>
-                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-400">
-                            Fisik
-                        </span>
+                <div class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                    <div class="absolute -right-6 -top-6 size-24 rounded-full bg-emerald-500/10 blur-2xl transition-all duration-300 group-hover:bg-emerald-500/20"></div>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                    Fisik — Diterima AHM
+                                </p>
+                            </div>
+                            <p id="kpi-fisik-diterima" class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
+                        </div>
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-md shadow-emerald-500/25">
+                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                        </div>
                     </div>
-                    <p id="kpi-fisik-diterima" class="mt-2 text-2xl md:text-3xl font-extrabold text-slate-800 dark:text-white">-</p>
-                    <p id="kpi-fisik-diterima-sub" class="mt-2 text-xs text-slate-500 dark:text-neutral-400">Memuat data...</p>
+                    <div class="relative mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400">
+                        <span id="kpi-fisik-diterima-sub">Memuat data...</span>
+                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-0">Fisik</span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div id="bar-fisik-diterima" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
                 </div>
 
                 <!-- Digital Diterima -->
-                <div class="rounded-2xl border border-slate-200/60 bg-white/90 backdrop-blur-xl p-5 shadow-sm dark:border-neutral-700/60 dark:bg-neutral-800/90">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                            Digital — Diterima AHM
-                        </p>
-                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-400">
-                            Digital
-                        </span>
+                <div class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                    <div class="absolute -right-6 -top-6 size-24 rounded-full bg-sky-500/10 blur-2xl transition-all duration-300 group-hover:bg-sky-500/20"></div>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                Digital — Diterima AHM
+                            </p>
+                            <p id="kpi-digital-diterima" class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
+                        </div>
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-md shadow-sky-500/25">
+                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                        </div>
                     </div>
-                    <p id="kpi-digital-diterima" class="mt-2 text-2xl md:text-3xl font-extrabold text-slate-800 dark:text-white">-</p>
-                    <p id="kpi-digital-diterima-sub" class="mt-2 text-xs text-slate-500 dark:text-neutral-400">Memuat data...</p>
+                    <div class="relative mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400">
+                        <span id="kpi-digital-diterima-sub">Memuat data...</span>
+                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-400 dark:border-0">Digital</span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div id="bar-digital-diterima" class="h-full rounded-full bg-sky-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
                 </div>
 
                 <!-- Belum Terkategori Diterima -->
-                <div class="rounded-2xl border border-slate-200/60 bg-white/90 backdrop-blur-xl p-5 shadow-sm dark:border-neutral-700/60 dark:bg-neutral-800/90">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                            Belum Terkategori — Diterima AHM
-                        </p>
-                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400">
-                            Tanpa Jenis
-                        </span>
+                <div class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                    <div class="absolute -right-6 -top-6 size-24 rounded-full bg-amber-500/10 blur-2xl transition-all duration-300 group-hover:bg-amber-500/20"></div>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                Belum Terkategori — Diterima AHM
+                            </p>
+                            <p id="kpi-tanpa-jenis-diterima" class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
+                        </div>
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/25">
+                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                        </div>
                     </div>
-                    <p id="kpi-tanpa-jenis-diterima" class="mt-2 text-2xl md:text-3xl font-extrabold text-slate-800 dark:text-white">-</p>
-                    <p id="kpi-tanpa-jenis-diterima-sub" class="mt-2 text-xs text-slate-500 dark:text-neutral-400">Memuat data...</p>
+                    <div class="relative mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400">
+                        <span id="kpi-tanpa-jenis-diterima-sub">Memuat data...</span>
+                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70 dark:bg-amber-500/15 dark:text-amber-400 dark:border-0">Tanpa Jenis</span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div id="bar-tanpa-jenis-diterima" class="h-full rounded-full bg-amber-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
                 </div>
 
                 <!-- Fisik Ditolak -->
-                <div class="rounded-2xl border border-slate-200/60 bg-white/90 backdrop-blur-xl p-5 shadow-sm dark:border-neutral-700/60 dark:bg-neutral-800/90">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                            Fisik — Ditolak AHM
-                        </p>
-                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[11px] font-medium bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-400">
-                            Reject Fisik
-                        </span>
+                <div class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                    <div class="absolute -right-6 -top-6 size-24 rounded-full bg-orange-500/10 blur-2xl transition-all duration-300 group-hover:bg-orange-500/20"></div>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                Fisik — Ditolak AHM
+                            </p>
+                            <p id="kpi-fisik-ditolak" class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">-</p>
+                        </div>
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-400 to-rose-500 text-white shadow-md shadow-orange-500/25">
+                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </div>
                     </div>
-                    <p id="kpi-fisik-ditolak" class="mt-2 text-2xl md:text-3xl font-extrabold text-rose-600 dark:text-rose-400">-</p>
-                    <p id="kpi-fisik-ditolak-sub" class="mt-2 text-xs text-slate-500 dark:text-neutral-400">Memuat data...</p>
+                    <div class="relative mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400">
+                        <span id="kpi-fisik-ditolak-sub">Memuat data...</span>
+                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/70 dark:bg-orange-500/15 dark:text-orange-400 dark:border-0">Reject Fisik</span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div id="bar-fisik-ditolak" class="h-full rounded-full bg-orange-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
                 </div>
 
                 <!-- Digital Ditolak -->
-                <div class="rounded-2xl border border-slate-200/60 bg-white/90 backdrop-blur-xl p-5 shadow-sm dark:border-neutral-700/60 dark:bg-neutral-800/90">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                            Digital — Ditolak AHM
-                        </p>
-                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[11px] font-medium bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-400">
-                            Reject Digital
-                        </span>
+                <div class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                    <div class="absolute -right-6 -top-6 size-24 rounded-full bg-rose-500/10 blur-2xl transition-all duration-300 group-hover:bg-rose-500/20"></div>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                Digital — Ditolak AHM
+                            </p>
+                            <p id="kpi-digital-ditolak" class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">-</p>
+                        </div>
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25">
+                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </div>
                     </div>
-                    <p id="kpi-digital-ditolak" class="mt-2 text-2xl md:text-3xl font-extrabold text-rose-600 dark:text-rose-400">-</p>
-                    <p id="kpi-digital-ditolak-sub" class="mt-2 text-xs text-slate-500 dark:text-neutral-400">Memuat data...</p>
+                    <div class="relative mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400">
+                        <span id="kpi-digital-ditolak-sub">Memuat data...</span>
+                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/70 dark:bg-rose-500/15 dark:text-rose-400 dark:border-0">Reject Digital</span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div id="bar-digital-ditolak" class="h-full rounded-full bg-rose-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
                 </div>
 
                 <!-- Belum Terkategori Ditolak -->
-                <div class="rounded-2xl border border-slate-200/60 bg-white/90 backdrop-blur-xl p-5 shadow-sm dark:border-neutral-700/60 dark:bg-neutral-800/90">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                            Belum Terkategori — Ditolak AHM
-                        </p>
-                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[11px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-500/15 dark:text-purple-400">
-                            Reject Tanpa Jenis
-                        </span>
+                <div class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                    <div class="absolute -right-6 -top-6 size-24 rounded-full bg-purple-500/10 blur-2xl transition-all duration-300 group-hover:bg-purple-500/20"></div>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                Belum Terkategori — Ditolak AHM
+                            </p>
+                            <p id="kpi-tanpa-jenis-ditolak" class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">-</p>
+                        </div>
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-md shadow-purple-500/25">
+                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </div>
                     </div>
-                    <p id="kpi-tanpa-jenis-ditolak" class="mt-2 text-2xl md:text-3xl font-extrabold text-rose-600 dark:text-rose-400">-</p>
-                    <p id="kpi-tanpa-jenis-ditolak-sub" class="mt-2 text-xs text-slate-500 dark:text-neutral-400">Memuat data...</p>
+                    <div class="relative mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400">
+                        <span id="kpi-tanpa-jenis-ditolak-sub">Memuat data...</span>
+                        <span class="inline-flex items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200/70 dark:bg-purple-500/15 dark:text-purple-400 dark:border-0">Reject Tanpa Jenis</span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div id="bar-tanpa-jenis-ditolak" class="h-full rounded-full bg-purple-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
                 </div>
             </div>
 
             <!-- Info Banner jika ada data tanpa jenis_kpb -->
             <div id="banner-tanpa-jenis"
-                class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                class="hidden rounded-xl border border-amber-200/80 bg-amber-50/90 px-4 py-3 text-xs text-amber-800 shadow-xs dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
             </div>
 
             <!-- Charts Grid -->
             <div class="grid gap-5 lg:grid-cols-3">
                 <!-- Chart Diterima AHM per Bulan -->
-                <div class="lg:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="lg:col-span-2 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700 dark:bg-neutral-800 dark:shadow-none">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-neutral-700">
                         <div>
-                            <h2 class="text-base font-semibold text-gray-800 dark:text-white">
+                            <h2 class="text-base font-bold text-slate-800 dark:text-white">
                                 Jumlah KPB Diterima AHM (Dibayar AHM) per Bulan
                             </h2>
-                            <p class="text-xs text-gray-500 dark:text-neutral-400">
-                                Perbandingan bulanan KPB Fisik vs Digital (<span class="chart-year-label">{{ $defaultYear }}</span>) — klik batang grafik untuk detail per AHASS
+                            <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+                                Perbandingan bulanan tahun <span class="chart-year-label font-medium text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span>
                             </p>
                         </div>
+                        <span class="inline-flex items-center gap-1 py-1 px-2.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-0">
+                            Klik batang untuk detail AHASS
+                        </span>
                     </div>
                     <div id="chart-diterima" class="min-h-[320px]"></div>
                 </div>
 
                 <!-- Chart Komposisi Donut -->
-                <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800">
-                    <div class="mb-3">
-                        <h2 class="text-base font-semibold text-gray-800 dark:text-white">
-                            Komposisi Tahunan
-                        </h2>
-                        <p class="text-xs text-gray-500 dark:text-neutral-400">
-                            Proporsi Fisik & Digital tahun <span class="chart-year-label">{{ $defaultYear }}</span> — klik slice untuk detail AHASS
-                        </p>
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700 dark:bg-neutral-800 dark:shadow-none">
+                    <div class="mb-4 pb-3 border-b border-slate-100 dark:border-neutral-700 flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800 dark:text-white">
+                                Komposisi Tahunan
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+                                Proporsi tahun <span class="chart-year-label font-medium text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span>
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center py-1 px-2 rounded-full text-[10px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-0">
+                            Klik slice
+                        </span>
                     </div>
                     <div id="chart-komposisi" class="min-h-[320px] flex items-center justify-center"></div>
                 </div>
             </div>
 
             <!-- Chart Ditolak AHM per Bulan -->
-            <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700 dark:bg-neutral-800 dark:shadow-none">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-neutral-700">
                     <div>
-                        <h2 class="text-base font-semibold text-gray-800 dark:text-white">
+                        <h2 class="text-base font-bold text-slate-800 dark:text-white">
                             Jumlah KPB Ditolak AHM (Tidak Dibayar) per Bulan
                         </h2>
-                        <p class="text-xs text-gray-500 dark:text-neutral-400">
-                            Skala khusus klaim ditolak agar tren penolakan Fisik & Digital per bulan (<span class="chart-year-label">{{ $defaultYear }}</span>) terlihat jelas — klik batang grafik untuk detail per AHASS
+                        <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+                            Skala khusus klaim ditolak agar tren penolakan per bulan (<span class="chart-year-label font-medium text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span>) terlihat jelas
                         </p>
                     </div>
+                    <span class="inline-flex items-center gap-1 py-1 px-2.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-600 border border-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:border-0">
+                        Klik batang untuk detail AHASS
+                    </span>
                 </div>
                 <div id="chart-ditolak" class="min-h-[300px]"></div>
             </div>
 
             <!-- Monthly Summary Table -->
-            <div class="rounded-2xl border border-gray-200 bg-white shadow-xs overflow-hidden dark:border-neutral-700 dark:bg-neutral-800">
-                <div class="px-5 py-4 border-b border-gray-200 dark:border-neutral-700 flex flex-wrap items-center justify-between gap-2">
+            <div class="rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/60 overflow-hidden dark:border-neutral-700 dark:bg-neutral-800 dark:shadow-none">
+                <div class="px-5 py-4 border-b border-slate-200/80 dark:border-neutral-700 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-base font-semibold text-gray-800 dark:text-white">
+                        <h2 class="text-base font-bold text-slate-800 dark:text-white">
                             Rincian Bulanan Tahun <span class="chart-year-label">{{ $defaultYear }}</span>
                         </h2>
-                        <p class="text-xs text-gray-500 dark:text-neutral-400">
-                            Berdasarkan bulan dari kolom <code class="text-indigo-600 dark:text-indigo-400">ttpk_date</code>
+                        <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+                            Berdasarkan bulan dari kolom <code class="px-1 py-0.5 rounded bg-slate-100 text-indigo-600 dark:bg-neutral-700 dark:text-indigo-400">ttpk_date</code> — klik angka untuk detail AHASS
                         </p>
                     </div>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-neutral-700 text-sm">
-                        <thead class="bg-gray-50 dark:bg-neutral-700/50 text-xs uppercase text-gray-500 dark:text-neutral-400">
+                    <table class="min-w-full divide-y divide-slate-200 dark:divide-neutral-700 text-sm">
+                        <thead class="bg-slate-50/90 dark:bg-neutral-700/50 text-xs uppercase text-slate-500 dark:text-neutral-400">
                             <tr>
                                 <th class="px-4 py-3 text-left font-semibold">Bulan</th>
-                                <th class="px-4 py-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">Fisik Diterima</th>
+                                <th class="px-4 py-3 text-right font-semibold text-emerald-700 dark:text-emerald-400">Fisik Diterima</th>
                                 <th class="px-4 py-3 text-right font-semibold text-rose-600 dark:text-rose-400">Fisik Ditolak</th>
-                                <th class="px-4 py-3 text-right font-semibold text-sky-600 dark:text-sky-400">Digital Diterima</th>
+                                <th class="px-4 py-3 text-right font-semibold text-sky-700 dark:text-sky-400">Digital Diterima</th>
                                 <th class="px-4 py-3 text-right font-semibold text-rose-600 dark:text-rose-400">Digital Ditolak</th>
-                                <th class="px-4 py-3 text-right font-semibold text-amber-600 dark:text-amber-400">Belum Terkategori Diterima</th>
-                                <th class="px-4 py-3 text-right font-semibold text-purple-600 dark:text-purple-400">Belum Terkategori Ditolak</th>
-                                <th class="px-4 py-3 text-right font-semibold">Total Diterima</th>
-                                <th class="px-4 py-3 text-right font-semibold">Total Ditolak</th>
-                                <th class="px-4 py-3 text-right font-semibold">Total Klaim</th>
+                                <th class="px-4 py-3 text-right font-semibold text-amber-700 dark:text-amber-400">Belum Terkategori Diterima</th>
+                                <th class="px-4 py-3 text-right font-semibold text-purple-700 dark:text-purple-400">Belum Terkategori Ditolak</th>
+                                <th class="px-4 py-3 text-right font-semibold text-slate-700 dark:text-neutral-200">Total Diterima</th>
+                                <th class="px-4 py-3 text-right font-semibold text-slate-700 dark:text-neutral-200">Total Ditolak</th>
+                                <th class="px-4 py-3 text-right font-semibold text-slate-800 dark:text-white">Total Klaim</th>
                             </tr>
                         </thead>
-                        <tbody id="summary-table-body" class="divide-y divide-gray-200 dark:divide-neutral-700 text-gray-700 dark:text-neutral-200">
+                        <tbody id="summary-table-body" class="divide-y divide-slate-100 dark:divide-neutral-700 text-slate-700 dark:text-neutral-200">
                             <tr>
-                                <td colspan="10" class="px-4 py-6 text-center text-gray-400">Memuat data...</td>
+                                <td colspan="10" class="px-4 py-6 text-center text-slate-400">Memuat data...</td>
                             </tr>
                         </tbody>
-                        <tfoot id="summary-table-foot" class="bg-gray-50 dark:bg-neutral-700/40 font-semibold text-gray-800 dark:text-white">
+                        <tfoot id="summary-table-foot" class="bg-slate-100/80 border-t-2 border-slate-200 dark:bg-neutral-700/40 dark:border-neutral-600 font-semibold text-slate-900 dark:text-white">
                         </tfoot>
                     </table>
                 </div>
@@ -703,25 +801,32 @@
                 const totalFisik      = s.fisik_diterima + s.fisik_ditolak;
                 const totalDigital    = s.digital_diterima + s.digital_ditolak;
                 const tanpaJenisTotal = s.tanpa_jenis_diterima + s.tanpa_jenis_ditolak;
+                const pctNum = (part, whole) => whole > 0 ? Math.min(100, (part / whole) * 100) : 0;
                 const pct = (part, whole) => whole > 0 ? ((part / whole) * 100).toFixed(2) + '%' : '0%';
 
                 document.getElementById('kpi-fisik-diterima').textContent = fmt(s.fisik_diterima);
                 document.getElementById('kpi-fisik-diterima-sub').textContent = `${pct(s.fisik_diterima, totalFisik)} dari total Fisik (${fmt(totalFisik)})`;
+                document.getElementById('bar-fisik-diterima').style.width = `${pctNum(s.fisik_diterima, totalFisik)}%`;
 
                 document.getElementById('kpi-digital-diterima').textContent = fmt(s.digital_diterima);
                 document.getElementById('kpi-digital-diterima-sub').textContent = `${pct(s.digital_diterima, totalDigital)} dari total Digital (${fmt(totalDigital)})`;
+                document.getElementById('bar-digital-diterima').style.width = `${pctNum(s.digital_diterima, totalDigital)}%`;
 
                 document.getElementById('kpi-tanpa-jenis-diterima').textContent = fmt(s.tanpa_jenis_diterima);
-                document.getElementById('kpi-tanpa-jenis-diterima-sub').textContent = `${pct(s.tanpa_jenis_diterima, tanpaJenisTotal)} dari total Belum Terkategori (${fmt(tanpaJenisTotal)})`;
+                document.getElementById('kpi-tanpa-jenis-diterima-sub').textContent = `${pct(s.tanpa_jenis_diterima, tanpaJenisTotal)} dari Tanpa Jenis (${fmt(tanpaJenisTotal)})`;
+                document.getElementById('bar-tanpa-jenis-diterima').style.width = `${pctNum(s.tanpa_jenis_diterima, tanpaJenisTotal)}%`;
 
                 document.getElementById('kpi-fisik-ditolak').textContent = fmt(s.fisik_ditolak);
                 document.getElementById('kpi-fisik-ditolak-sub').textContent = `Reject rate Fisik: ${pct(s.fisik_ditolak, totalFisik)}`;
+                document.getElementById('bar-fisik-ditolak').style.width = `${pctNum(s.fisik_ditolak, totalFisik)}%`;
 
                 document.getElementById('kpi-digital-ditolak').textContent = fmt(s.digital_ditolak);
                 document.getElementById('kpi-digital-ditolak-sub').textContent = `Reject rate Digital: ${pct(s.digital_ditolak, totalDigital)}`;
+                document.getElementById('bar-digital-ditolak').style.width = `${pctNum(s.digital_ditolak, totalDigital)}%`;
 
                 document.getElementById('kpi-tanpa-jenis-ditolak').textContent = fmt(s.tanpa_jenis_ditolak);
-                document.getElementById('kpi-tanpa-jenis-ditolak-sub').textContent = `Reject rate Belum Terkategori: ${pct(s.tanpa_jenis_ditolak, tanpaJenisTotal)}`;
+                document.getElementById('kpi-tanpa-jenis-ditolak-sub').textContent = `Reject rate Tanpa Jenis: ${pct(s.tanpa_jenis_ditolak, tanpaJenisTotal)}`;
+                document.getElementById('bar-tanpa-jenis-ditolak').style.width = `${pctNum(s.tanpa_jenis_ditolak, tanpaJenisTotal)}%`;
 
                 // Banner info untuk data tanpa jenis_kpb
                 const banner = document.getElementById('banner-tanpa-jenis');
@@ -733,8 +838,8 @@
                 }
 
                 const themeMode = isDark() ? 'dark' : 'light';
-                const labelColor = isDark() ? '#a3a3a3' : '#64748b';
-                const gridColor = isDark() ? '#262626' : '#e2e8f0';
+                const labelColor = isDark() ? '#a3a3a3' : '#475569';
+                const gridColor = isDark() ? '#262626' : '#f1f5f9';
 
                 // Series berdasarkan filter Jenis KPB
                 const acceptedSeries = [];
@@ -785,14 +890,17 @@
                         bar: {
                             horizontal: false,
                             columnWidth: '58%',
-                            borderRadius: 4,
+                            borderRadius: 6,
+                            borderRadiusApplication: 'end',
                         },
                     },
                     dataLabels: { enabled: false },
                     stroke: { show: true, width: 2, colors: ['transparent'] },
                     xaxis: {
                         categories: data.labels,
-                        labels: { style: { colors: labelColor } },
+                        axisBorder: { color: gridColor },
+                        axisTicks: { color: gridColor },
+                        labels: { style: { colors: labelColor, fontWeight: 500 } },
                     },
                     yaxis: {
                         labels: {
@@ -800,7 +908,10 @@
                             formatter: (val) => fmt(val),
                         },
                     },
-                    grid: { borderColor: gridColor },
+                    grid: {
+                        borderColor: gridColor,
+                        strokeDashArray: 4,
+                    },
                     tooltip: {
                         y: { formatter: (val) => `${fmt(val)} klaim` },
                     },
