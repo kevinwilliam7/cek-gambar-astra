@@ -38,7 +38,7 @@
             <!-- End Header -->
 
             <!-- Filter Bar Card (style seperti Rekap KPB) -->
-            <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-900/5 rounded-2xl py-3.5 px-5 dark:bg-neutral-800 dark:border-neutral-700">
+            <div class="relative z-40 bg-white border border-slate-200/80 shadow-lg shadow-slate-900/5 rounded-2xl py-3.5 px-5 dark:bg-neutral-800 dark:border-neutral-700">
                 <div class="flex flex-wrap items-center gap-2 md:gap-2.5">
                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-400 me-1">
                         <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
