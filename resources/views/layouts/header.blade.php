@@ -100,11 +100,17 @@
                     class="overflow-hidden overflow-y-auto max-h-[75vh] [&amp;::-webkit-scrollbar]:w-2 [&amp;::-webkit-scrollbar-thumb]:rounded-full [&amp;::-webkit-scrollbar-track]:bg-white/10 [&amp;::-webkit-scrollbar-thumb]:bg-white/30 dark:[&amp;::-webkit-scrollbar-track]:bg-neutral-700 dark:[&amp;::-webkit-scrollbar-thumb]:bg-neutral-500">
                     <div
                         class="flex flex-col md:flex-row md:justify-center md:items-center md:gap-y-0 md:gap-x-2 pt-2 md:pt-0">
-                        <a class="py-1.5 px-2 inline-flex items-center gap-x-2 font-medium text-sm whitespace-nowrap rounded-md border border-transparent text-white hover:text-white/80 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-white/10 {{ request()->routeIs('home.index') || request()->routeIs('index')
+                        <a class="py-1.5 px-2 inline-flex items-center gap-x-2 font-medium text-sm whitespace-nowrap rounded-md border border-transparent text-white hover:text-white/80 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-white/10 {{ request()->routeIs('home.index') || request()->routeIs('index') || request()->routeIs('rekap-kpb.dashboard')
                             ? 'bg-white/10'
                             : '' }}"
                             href="{{ route('home.index') }}">
                             Home
+                        </a>
+                        <a class="py-1.5 px-2 inline-flex items-center gap-x-2 font-medium text-sm whitespace-nowrap rounded-md border border-transparent text-white hover:text-white/80 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-white/10 {{ request()->routeIs('ahass.index')
+                            ? 'bg-white/10'
+                            : '' }}"
+                            href="{{ route('ahass.index') }}">
+                            AHASS
                         </a>
                         <a class="py-1.5 px-2 inline-flex items-center gap-x-2 font-medium text-sm whitespace-nowrap rounded-md border border-transparent text-white hover:text-white/80 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-white/10 {{ request()->routeIs('motor.index')
                             ? 'bg-white/10'
@@ -124,7 +130,7 @@
                             href="{{ route('cek-kpb.index') }}">
                             Cek KPB
                         </a>
-                        <a class="py-1.5 px-2 inline-flex items-center gap-x-2 font-medium text-sm whitespace-nowrap rounded-md border border-transparent text-white hover:text-white/80 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-white/10 {{ request()->routeIs('cek-kpb-digital.index')
+                        {{-- <a class="py-1.5 px-2 inline-flex items-center gap-x-2 font-medium text-sm whitespace-nowrap rounded-md border border-transparent text-white hover:text-white/80 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-white/10 {{ request()->routeIs('cek-kpb-digital.index')
                             ? 'bg-white/10'
                             : '' }}"
                             href="{{ route('cek-kpb-digital.index') }}">
@@ -135,7 +141,7 @@
                             : '' }}"
                             href="{{ route('webc.index') }}">
                             Webconsole
-                        </a>
+                        </a> --}}
                     </div>
                 </div>
             </div>

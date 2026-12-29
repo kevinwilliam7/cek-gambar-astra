@@ -369,4 +369,268 @@ class RekapKpbController extends Controller
 
         return response()->json($rows);
     }
+
+    public function dashboard()
+    {
+        $years = RekapKpb::query()
+            ->whereNotNull('ttpk_date')
+            ->selectRaw('DISTINCT EXTRACT(YEAR FROM ttpk_date)::int AS year')
+            ->orderByDesc('year')
+            ->pluck('year');
+
+        if ($years->isEmpty()) {
+            $years = collect([Carbon::now()->year]);
+        }
+
+        $defaultYear = $years->first();
+        $motors = Motor::select('type_motor')->whereNotNull('type_motor')->distinct()->orderBy('type_motor')->pluck('type_motor');
+        $jenisDealers = Ahass::select('jenis_dealer')->whereNotNull('jenis_dealer')->distinct()->orderBy('jenis_dealer')->pluck('jenis_dealer');
+        $serviceIds = [1, 2, 3, 4];
+
+        return view('rekap_kpb.dashboard', compact('years', 'defaultYear', 'motors', 'jenisDealers', 'serviceIds'));
+    }
+
+    public function dashboardData(Request $request)
+    {
+        $year = (int) $request->input('year', Carbon::now()->year);
+
+        $startDate = sprintf('%04d-01-01', $year);
+        $endDate   = sprintf('%04d-01-01', $year + 1);
+
+        $query = RekapKpb::query()
+            ->whereNotNull('rekap_kpbs.ttpk_date')
+            ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
+            ->where('rekap_kpbs.ttpk_date', '<', $endDate);
+
+        $this->applyDashboardFilters($query, $request, false);
+
+        $monthlyRaw = $query
+            ->selectRaw('EXTRACT(MONTH FROM rekap_kpbs.ttpk_date)::int AS month_num')
+            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik' AND rekap_kpbs.status_description = 'Dibayar AHM') AS fisik_diterima")
+            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik' AND rekap_kpbs.status_description = 'Tidak Dibayar') AS fisik_ditolak")
+            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital' AND rekap_kpbs.status_description = 'Dibayar AHM') AS digital_diterima")
+            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital' AND rekap_kpbs.status_description = 'Tidak Dibayar') AS digital_ditolak")
+            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital') AND rekap_kpbs.status_description = 'Dibayar AHM') AS tanpa_jenis_diterima")
+            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital') AND rekap_kpbs.status_description = 'Tidak Dibayar') AS tanpa_jenis_ditolak")
+            ->groupByRaw('EXTRACT(MONTH FROM rekap_kpbs.ttpk_date)::int')
+            ->orderByRaw('month_num ASC')
+            ->get()
+            ->keyBy('month_num');
+
+        $monthNames = [
+            1  => ['short' => 'Jan', 'full' => 'Januari'],
+            2  => ['short' => 'Feb', 'full' => 'Februari'],
+            3  => ['short' => 'Mar', 'full' => 'Maret'],
+            4  => ['short' => 'Apr', 'full' => 'April'],
+            5  => ['short' => 'Mei', 'full' => 'Mei'],
+            6  => ['short' => 'Jun', 'full' => 'Juni'],
+            7  => ['short' => 'Jul', 'full' => 'Juli'],
+            8  => ['short' => 'Agu', 'full' => 'Agustus'],
+            9  => ['short' => 'Sep', 'full' => 'September'],
+            10 => ['short' => 'Okt', 'full' => 'Oktober'],
+            11 => ['short' => 'Nov', 'full' => 'November'],
+            12 => ['short' => 'Des', 'full' => 'Desember'],
+        ];
+
+        $labels = [];
+        $series = [
+            'fisik_diterima'       => [],
+            'fisik_ditolak'        => [],
+            'digital_diterima'     => [],
+            'digital_ditolak'      => [],
+            'tanpa_jenis_diterima' => [],
+            'tanpa_jenis_ditolak'  => [],
+        ];
+        $rows = [];
+
+        $summary = [
+            'fisik_diterima'       => 0,
+            'fisik_ditolak'        => 0,
+            'digital_diterima'     => 0,
+            'digital_ditolak'      => 0,
+            'tanpa_jenis_diterima' => 0,
+            'tanpa_jenis_ditolak'  => 0,
+            'total_diterima'       => 0,
+            'total_ditolak'        => 0,
+            'grand_total'          => 0,
+        ];
+
+        for ($m = 1; $m <= 12; $m++) {
+            $item = $monthlyRaw->get($m);
+
+            $fd  = (int) ($item->fisik_diterima ?? 0);
+            $fr  = (int) ($item->fisik_ditolak ?? 0);
+            $dd  = (int) ($item->digital_diterima ?? 0);
+            $dr  = (int) ($item->digital_ditolak ?? 0);
+            $tjd = (int) ($item->tanpa_jenis_diterima ?? 0);
+            $tjr = (int) ($item->tanpa_jenis_ditolak ?? 0);
+
+            $totDiterima = $fd + $dd + $tjd;
+            $totDitolak  = $fr + $dr + $tjr;
+            $totBulan    = $totDiterima + $totDitolak;
+
+            $labels[] = $monthNames[$m]['short'];
+            $series['fisik_diterima'][]       = $fd;
+            $series['fisik_ditolak'][]        = $fr;
+            $series['digital_diterima'][]     = $dd;
+            $series['digital_ditolak'][]      = $dr;
+            $series['tanpa_jenis_diterima'][] = $tjd;
+            $series['tanpa_jenis_ditolak'][]  = $tjr;
+
+            $rows[] = [
+                'month_num'            => $m,
+                'month_name'           => $monthNames[$m]['full'],
+                'fisik_diterima'       => $fd,
+                'fisik_ditolak'        => $fr,
+                'digital_diterima'     => $dd,
+                'digital_ditolak'      => $dr,
+                'tanpa_jenis_diterima' => $tjd,
+                'tanpa_jenis_ditolak'  => $tjr,
+                'total_diterima'       => $totDiterima,
+                'total_ditolak'        => $totDitolak,
+                'total'                => $totBulan,
+            ];
+
+            $summary['fisik_diterima']       += $fd;
+            $summary['fisik_ditolak']        += $fr;
+            $summary['digital_diterima']     += $dd;
+            $summary['digital_ditolak']      += $dr;
+            $summary['tanpa_jenis_diterima'] += $tjd;
+            $summary['tanpa_jenis_ditolak']  += $tjr;
+            $summary['total_diterima']       += $totDiterima;
+            $summary['total_ditolak']        += $totDitolak;
+            $summary['grand_total']          += $totBulan;
+        }
+
+        return response()->json([
+            'year'    => $year,
+            'labels'  => $labels,
+            'series'  => $series,
+            'summary' => $summary,
+            'rows'    => $rows,
+        ]);
+    }
+
+    public function dashboardAhassDetail(Request $request)
+    {
+        $year       = (int) $request->input('year', Carbon::now()->year);
+        $monthInput = $request->input('month', 'all');
+        $status     = $request->input('status', 'all');
+        $jenisKpb   = $request->input('jenis_kpb', 'all');
+
+        if ($monthInput !== 'all' && is_numeric($monthInput) && (int) $monthInput >= 1 && (int) $monthInput <= 12) {
+            $month = (int) $monthInput;
+            $startCarbon = Carbon::createFromDate($year, $month, 1)->startOfDay();
+            $startDate   = $startCarbon->format('Y-m-d');
+            $endDate     = $startCarbon->copy()->addMonth()->format('Y-m-d');
+        } else {
+            $startDate = sprintf('%04d-01-01', $year);
+            $endDate   = sprintf('%04d-01-01', $year + 1);
+        }
+
+        $query = RekapKpb::query()
+            ->leftJoin('ahass', function ($join) {
+                $join->on('rekap_kpbs.ahass_code', '=', 'ahass.kode_ahass')
+                    ->whereNull('ahass.deleted_at');
+            })
+            ->whereNotNull('rekap_kpbs.ttpk_date')
+            ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
+            ->where('rekap_kpbs.ttpk_date', '<', $endDate);
+
+        if ($status === 'diterima') {
+            $query->where('rekap_kpbs.status_description', 'Dibayar AHM');
+        } elseif ($status === 'ditolak') {
+            $query->where('rekap_kpbs.status_description', 'Tidak Dibayar');
+        }
+
+        if ($jenisKpb === 'fisik') {
+            $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik'");
+        } elseif ($jenisKpb === 'digital') {
+            $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital'");
+        } elseif ($jenisKpb === 'tanpa_jenis') {
+            $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital')");
+        }
+
+        $this->applyDashboardFilters($query, $request, true);
+
+        $rows = $query
+            ->select('rekap_kpbs.ahass_code', 'ahass.wilayah', 'ahass.jenis_dealer')
+            ->selectRaw('COALESCE(ahass.nama_ahass_ttpk, ahass.nama_ahass, MAX(rekap_kpbs.ahass_name), rekap_kpbs.ahass_code) AS ahass_name')
+            ->selectRaw('COUNT(*)::int AS total')
+            ->groupBy('rekap_kpbs.ahass_code', 'ahass.nama_ahass_ttpk', 'ahass.nama_ahass', 'ahass.wilayah', 'ahass.jenis_dealer')
+            ->orderByDesc('total')
+            ->get()
+            ->map(function ($item) {
+                $item->ahass_name = preg_replace('/\s+/', ' ', trim((string) $item->ahass_name));
+                $item->total = (int) $item->total;
+                return $item;
+            })
+            ->values();
+
+        return response()->json([
+            'grand_total' => $rows->sum('total'),
+            'total_ahass' => $rows->count(),
+            'rows'        => $rows,
+        ]);
+    }
+
+    private function applyDashboardFilters($query, Request $request, bool $ahassAlreadyJoined): void
+    {
+        $kategoriDealer = $request->input('kategori_dealer', []);
+        if (!is_array($kategoriDealer)) {
+            $kategoriDealer = ($kategoriDealer !== '' && $kategoriDealer !== 'all') ? [$kategoriDealer] : [];
+        }
+        $kategoriDealer = array_values(array_filter($kategoriDealer, fn ($v) => in_array($v, ['dealer', 'so'], true)));
+
+        $jenisDealer = $request->input('jenis_dealer', []);
+        if (!is_array($jenisDealer)) {
+            $jenisDealer = $jenisDealer !== '' ? [$jenisDealer] : [];
+        }
+        $jenisDealer = array_values(array_filter($jenisDealer));
+
+        $needsAhassJoin = !$ahassAlreadyJoined && (!empty($jenisDealer) || count($kategoriDealer) === 1);
+        if ($needsAhassJoin) {
+            $query->leftJoin('ahass', function ($join) {
+                $join->on('rekap_kpbs.ahass_code', '=', 'ahass.kode_ahass')
+                    ->whereNull('ahass.deleted_at');
+            });
+        }
+
+        if (count($kategoriDealer) === 1) {
+            if ($kategoriDealer[0] === 'dealer') {
+                $query->whereIn('ahass.jenis_dealer', ['H23', 'H123']);
+            } elseif ($kategoriDealer[0] === 'so') {
+                $query->whereNotIn('ahass.jenis_dealer', ['H23', 'H123']);
+            }
+        }
+
+        if (!empty($jenisDealer)) {
+            $query->whereIn('ahass.jenis_dealer', $jenisDealer);
+        }
+
+        $serviceIds = $request->input('service_id', []);
+        if (!is_array($serviceIds)) {
+            $serviceIds = ($serviceIds !== '' && $serviceIds !== 'all') ? [$serviceIds] : [];
+        }
+        $serviceIds = array_values(array_intersect(array_map('strval', $serviceIds), ['1', '2', '3', '4']));
+        if (!empty($serviceIds)) {
+            $query->whereIn('rekap_kpbs.service_id', $serviceIds);
+        }
+
+        $typeMotors = $request->input('type_motor', []);
+        if (!is_array($typeMotors)) {
+            $typeMotors = $typeMotors !== '' ? [$typeMotors] : [];
+        }
+        $typeMotors = array_values(array_filter($typeMotors));
+        if (!empty($typeMotors)) {
+            $motorCodes = Motor::whereIn('type_motor', $typeMotors)->pluck('kode_nosin')->filter()->unique()->values();
+            if ($motorCodes->isNotEmpty()) {
+                $query->where(function ($q) use ($motorCodes) {
+                    foreach ($motorCodes as $code) {
+                        $q->orWhere('rekap_kpbs.engine', 'ILIKE', "{$code}%");
+                    }
+                });
+            }
+        }
+    }
 }

@@ -24,10 +24,10 @@ Route::middleware(['guest'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
-    Route::get('/', [HomeHomeController::class, 'index'])->name('index');
+    Route::get('/', [RekapKpbController::class, 'dashboard'])->name('index');
 
     Route::prefix('home')->name('home.')->group(function () {
-        Route::get('/', [HomeHomeController::class, 'index'])->name('index');
+        Route::get('/', [RekapKpbController::class, 'dashboard'])->name('index');
     });
     Route::prefix('ahass')->name('ahass.')->group(function () {
         Route::get('/', [AhassController::class, 'index'])->name('index');
@@ -39,6 +39,9 @@ Route::middleware(['auth'])->group(function () {
     });
     Route::prefix('rekap-kpb')->name('rekap-kpb.')->group(function () {
         Route::get('/', [RekapKpbController::class, 'index'])->name('index');
+        Route::get('/dashboard', [RekapKpbController::class, 'dashboard'])->name('dashboard');
+        Route::get('/dashboard/data', [RekapKpbController::class, 'dashboardData'])->name('dashboard.data');
+        Route::get('/dashboard/ahass-detail', [RekapKpbController::class, 'dashboardAhassDetail'])->name('dashboard.ahass-detail');
     });
     Route::prefix('cek-kpb')->name('cek-kpb.')->group(function () {
         Route::get('/', [CekKpbController::class, 'index'])->name('index');
