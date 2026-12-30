@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ahass;
+use App\Support\DatabaseFallback;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -13,12 +14,14 @@ class AhassController extends Controller
      */
     public function index()
     {
-        $wilayah = Ahass::select('wilayah')
-            ->distinct()
-            ->pluck('wilayah');
-        $jenis_dealer = Ahass::select('jenis_dealer')
-            ->distinct()
-            ->pluck('jenis_dealer');
+        $wilayah = DatabaseFallback::run(
+            fn () => Ahass::select('wilayah')->distinct()->pluck('wilayah'),
+            collect()
+        );
+        $jenis_dealer = DatabaseFallback::run(
+            fn () => Ahass::select('jenis_dealer')->distinct()->pluck('jenis_dealer'),
+            collect()
+        );
         $data = [
             'wilayah' => $wilayah,
             'jenis_dealer' => $jenis_dealer,
@@ -84,7 +87,8 @@ class AhassController extends Controller
                 $q->whereIn('jenis_dealer', $request->input('jenis_dealer', []));
             }
         });
-        return DataTables::of($data)
-            ->make(true);
+        $response = DatabaseFallback::run(fn () => DataTables::of($data)->make(true), null);
+
+        return $response ?? DatabaseFallback::emptyDatatable($request);
     }
 }

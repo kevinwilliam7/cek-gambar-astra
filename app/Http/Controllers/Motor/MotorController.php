@@ -7,6 +7,7 @@ use App\Http\Requests\Motor\StoreRequest;
 use App\Http\Requests\Motor\UpdateRequest;
 use App\Models\KpbKriteria;
 use App\Models\Motor;
+use App\Support\DatabaseFallback;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +20,7 @@ class MotorController extends Controller
      */
     public function index()
     {
-        $motor = Motor::get()->unique('type_motor');
+        $motor = DatabaseFallback::run(fn () => Motor::get()->unique('type_motor'), collect());
         $data = [
             'motor' => $motor,
         ];
@@ -186,8 +187,9 @@ class MotorController extends Controller
                 $q->whereIn('type_motor', $request->input('type_motor', []));
             }
         });
-        return DataTables::of($data)
-            ->make(true);
+        $response = DatabaseFallback::run(fn () => DataTables::of($data)->make(true), null);
+
+        return $response ?? DatabaseFallback::emptyDatatable($request);
     }
 
     // public function datatable(Request $request)

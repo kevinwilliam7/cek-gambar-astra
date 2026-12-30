@@ -749,6 +749,9 @@
                     });
                     if (!response.ok) throw new Error('Gagal memuat detail AHASS');
                     const detail = await response.json();
+                    if (detail.db_offline && window.showDbOfflineBanner) {
+                        window.showDbOfflineBanner();
+                    }
 
                     modalAhassRows = detail.rows || [];
                     modalAhassGrandTotal = detail.grand_total || 0;
@@ -1167,6 +1170,9 @@
                     });
                     if (!response.ok) throw new Error('Gagal mengambil data dashboard');
                     const data = await response.json();
+                    if (data.db_offline && window.showDbOfflineBanner) {
+                        window.showDbOfflineBanner();
+                    }
                     renderAll(data);
                 } catch (err) {
                     console.error(err);

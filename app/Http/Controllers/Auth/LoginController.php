@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\DatabaseFallback;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,14 +36,24 @@ class LoginController extends Controller
     {
         $email = $request->email;
         $password = $request->password;
-        // dd(Hash::check($password, $user->password));
-        if (Auth::attempt(['email' => $email, 'password' => $password])) {
-            $request->session()->regenerate();
-            return redirect()->intended('home');
-        } else {
+
+        try {
+            if (Auth::attempt(['email' => $email, 'password' => $password])) {
+                $request->session()->regenerate();
+                return redirect()->intended('home');
+            }
+
             return back()->withErrors([
                 'email' => 'The provided credentials do not match our records.',
             ])->onlyInput('email');
+        } catch (\Throwable $e) {
+            if (DatabaseFallback::isConnectionException($e)) {
+                return back()->withErrors([
+                    'email' => 'Tidak dapat terhubung ke server database (koneksi timeout/offline). Periksa koneksi jaringan atau DB_HOST di .env.',
+                ])->onlyInput('email');
+            }
+
+            throw $e;
         }
     }
 
@@ -87,7 +98,13 @@ class LoginController extends Controller
                 return redirect('/dashboard');
             }
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
+            if (DatabaseFallback::isConnectionException($e)) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Tidak dapat terhubung ke server database (koneksi timeout/offline).',
+                ]);
+            }
+
             return back()->withErrors([
                 'email' => 'The provided credentials do not match our records.',
             ])->onlyInput('email');

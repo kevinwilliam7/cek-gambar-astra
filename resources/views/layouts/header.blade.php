@@ -19,7 +19,7 @@
                     class="inline-flex shrink-0 items-center gap-x-2 text-sm font-medium rounded-full border border-transparent text-white hover:text-white/80 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-white/10"
                     aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
                     <img class="shrink-0 size-9.5 rounded-full"
-                        src="https://ui-avatars.com/api/?name={{auth()->user()->name}}"
+                        src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()?->name ?? 'User') }}"
                         alt="Avatar">
                 </button>
 

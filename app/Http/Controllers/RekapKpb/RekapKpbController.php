@@ -8,6 +8,7 @@ use App\Models\FakturPajakKpb;
 use App\Models\Motor;
 use App\Models\RekapKpb;
 use App\Services\DatatableService;
+use App\Support\DatabaseFallback;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -19,77 +20,50 @@ class RekapKpbController extends Controller
      */
     public function index()
     {
-        $motor = Motor::get()->unique('type_motor');
-        $status_description = RekapKpb::select('status_description')
-            ->distinct()
-            ->pluck('status_description');
-        $service_id = [1,2,3,4];
+        $motor = DatabaseFallback::run(fn () => Motor::get()->unique('type_motor'), collect());
+        $status_description = DatabaseFallback::run(
+            fn () => RekapKpb::select('status_description')->distinct()->pluck('status_description'),
+            collect()
+        );
+        $service_id = [1, 2, 3, 4];
         $list_tahun = Carbon::now()->year - 5;
+        $tahun = [];
         for ($i = Carbon::now()->year; $i >= $list_tahun; $i--) {
             $tahun[] = $i;
         }
         $bulan = [
-            [
-                'value' => '01',
-                'label' => 'Januari'
-            ],
-            [
-                'value' => '02',
-                'label' => 'Februari'
-            ],
-            [
-                'value' => '03',
-                'label' => 'Maret'
-            ],
-            [
-                'value' => '04',
-                'label' => 'April'
-            ],
-            [
-                'value' => '05',
-                'label' => 'Mei'
-            ],
-            [
-                'value' => '06',
-                'label' => 'Juni'
-            ],
-            [
-                'value' => '07',
-                'label' => 'Juli'
-            ],
-            [
-                'value' => '08',
-                'label' => 'Agustus'
-            ],
-            [
-                'value' => '09',
-                'label' => 'September'
-            ],
-            [
-                'value' => '10',
-                'label' => 'Oktober'
-            ],
-            [
-                'value' => '11',
-                'label' => 'November'
-            ],
-            [
-                'value' => '12',
-                'label' => 'Desember'
-            ],
+            ['value' => '01', 'label' => 'Januari'],
+            ['value' => '02', 'label' => 'Februari'],
+            ['value' => '03', 'label' => 'Maret'],
+            ['value' => '04', 'label' => 'April'],
+            ['value' => '05', 'label' => 'Mei'],
+            ['value' => '06', 'label' => 'Juni'],
+            ['value' => '07', 'label' => 'Juli'],
+            ['value' => '08', 'label' => 'Agustus'],
+            ['value' => '09', 'label' => 'September'],
+            ['value' => '10', 'label' => 'Oktober'],
+            ['value' => '11', 'label' => 'November'],
+            ['value' => '12', 'label' => 'Desember'],
         ];
-        $jenis_dealer = Ahass::select('jenis_dealer')
-            ->distinct()
-            ->pluck('jenis_dealer');
-        $latestMonth = RekapKpb::orderBy('ttpk_date', 'desc')->value('month');
+        $jenis_dealer = DatabaseFallback::run(
+            fn () => Ahass::select('jenis_dealer')->distinct()->pluck('jenis_dealer'),
+            collect()
+        );
+        $latestMonth = DatabaseFallback::run(
+            fn () => RekapKpb::orderBy('ttpk_date', 'desc')->value('month'),
+            null
+        );
         $jumlahTtpk = 0;
-        $listTtpkDateDealer = [];
-        $listTtpkDateSO = [];
-        
+        $listTtpkDateDealer = collect();
+        $listTtpkDateSO = collect();
+
         if ($latestMonth) {
-            $jumlahTtpk = RekapKpb::where('month', $latestMonth)->count();
-                
-            $listTtpkDateDealer = RekapKpb::query()
+            $jumlahTtpk = DatabaseFallback::run(
+                fn () => RekapKpb::where('month', $latestMonth)->count(),
+                0
+            );
+
+            $listTtpkDateDealer = DatabaseFallback::run(fn () => RekapKpb::query()
                 ->join('ahass', 'rekap_kpbs.ahass_code', '=', 'ahass.kode_ahass')
                 ->where('rekap_kpbs.month', $latestMonth)
                 ->whereIn('ahass.jenis_dealer', ['H23', 'H123'])
@@ -97,9 +71,9 @@ class RekapKpbController extends Controller
                 ->select('rekap_kpbs.ttpk_date')
                 ->distinct('rekap_kpbs.ttpk_date')
                 ->orderBy('rekap_kpbs.ttpk_date', 'desc')
-                ->get();
+                ->get(), collect());
 
-            $listTtpkDateSO = RekapKpb::query()
+            $listTtpkDateSO = DatabaseFallback::run(fn () => RekapKpb::query()
                 ->join('ahass', 'rekap_kpbs.ahass_code', '=', 'ahass.kode_ahass')
                 ->where('rekap_kpbs.month', $latestMonth)
                 ->whereNotIn('ahass.jenis_dealer', ['H23', 'H123'])
@@ -107,26 +81,26 @@ class RekapKpbController extends Controller
                 ->select('rekap_kpbs.ttpk_date')
                 ->distinct('rekap_kpbs.ttpk_date')
                 ->orderBy('rekap_kpbs.ttpk_date', 'desc')
-                ->get();
+                ->get(), collect());
         }
 
-        $ttpkTerakhirDealer = RekapKpb::query()
+        $ttpkTerakhirDealer = DatabaseFallback::run(fn () => RekapKpb::query()
             ->join('ahass', 'rekap_kpbs.ahass_code', '=', 'ahass.kode_ahass')
             ->whereIn('ahass.jenis_dealer', ['H23', 'H123'])
             ->whereNotNull('rekap_kpbs.ttpk')
             ->where('rekap_kpbs.ttpk', '!=', '')
             ->orderBy('rekap_kpbs.ttpk_date', 'desc')
             ->select('rekap_kpbs.ttpk', 'rekap_kpbs.ttpk_date')
-            ->first();
-        
-        $ttpkTerakhirSO = RekapKpb::query()
+            ->first(), null);
+
+        $ttpkTerakhirSO = DatabaseFallback::run(fn () => RekapKpb::query()
             ->join('ahass', 'rekap_kpbs.ahass_code', '=', 'ahass.kode_ahass')
             ->whereNotIn('ahass.jenis_dealer', ['H23', 'H123'])
             ->whereNotNull('rekap_kpbs.ttpk')
             ->where('rekap_kpbs.ttpk', '!=', '')
             ->orderBy('rekap_kpbs.ttpk_date', 'desc')
             ->select('rekap_kpbs.ttpk', 'rekap_kpbs.ttpk_date')
-            ->first();
+            ->first(), null);
 
         $data = [
             'motor' => $motor,
@@ -353,8 +327,9 @@ class RekapKpbController extends Controller
                 }
             }
         });
-        return DataTables::of($data)
-            ->make(true);
+        $response = DatabaseFallback::run(fn () => DataTables::of($data)->make(true), null);
+
+        return $response ?? DatabaseFallback::emptyDatatable($request);
     }
 
     public function getFakturPajak(Request $request)
@@ -374,7 +349,7 @@ class RekapKpbController extends Controller
             return response()->json([]);
         }
 
-        $rows = FakturPajakKpb::query()
+        $rows = DatabaseFallback::run(fn () => FakturPajakKpb::query()
             ->where('no_mesin', $engine)
             ->whereRaw('UPPER(RIGHT(TRIM(no_skpb), 1)) = ?', [$suffix])
             ->orderBy('billing_doc')
@@ -407,26 +382,32 @@ class RekapKpbController extends Controller
                 'pph',
                 'total_yang_akan_dibayar',
                 'status_kpb',
-            ]);
+            ]), collect());
 
         return response()->json($rows);
     }
 
     public function dashboard()
     {
-        $years = RekapKpb::query()
+        $years = DatabaseFallback::run(fn () => RekapKpb::query()
             ->whereNotNull('ttpk_date')
             ->selectRaw('DISTINCT EXTRACT(YEAR FROM ttpk_date)::int AS year')
             ->orderByDesc('year')
-            ->pluck('year');
+            ->pluck('year'), collect());
 
         if ($years->isEmpty()) {
             $years = collect([Carbon::now()->year]);
         }
 
         $defaultYear = $years->first();
-        $motors = Motor::select('type_motor')->whereNotNull('type_motor')->distinct()->orderBy('type_motor')->pluck('type_motor');
-        $jenisDealers = Ahass::select('jenis_dealer')->whereNotNull('jenis_dealer')->distinct()->orderBy('jenis_dealer')->pluck('jenis_dealer');
+        $motors = DatabaseFallback::run(
+            fn () => Motor::select('type_motor')->whereNotNull('type_motor')->distinct()->orderBy('type_motor')->pluck('type_motor'),
+            collect()
+        );
+        $jenisDealers = DatabaseFallback::run(
+            fn () => Ahass::select('jenis_dealer')->whereNotNull('jenis_dealer')->distinct()->orderBy('jenis_dealer')->pluck('jenis_dealer'),
+            collect()
+        );
         $serviceIds = [1, 2, 3, 4];
 
         return view('rekap_kpb.dashboard', compact('years', 'defaultYear', 'motors', 'jenisDealers', 'serviceIds'));
@@ -439,25 +420,27 @@ class RekapKpbController extends Controller
         $startDate = sprintf('%04d-01-01', $year);
         $endDate   = sprintf('%04d-01-01', $year + 1);
 
-        $query = RekapKpb::query()
-            ->whereNotNull('rekap_kpbs.ttpk_date')
-            ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
-            ->where('rekap_kpbs.ttpk_date', '<', $endDate);
+        $monthlyRaw = DatabaseFallback::run(function () use ($request, $startDate, $endDate) {
+            $query = RekapKpb::query()
+                ->whereNotNull('rekap_kpbs.ttpk_date')
+                ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
+                ->where('rekap_kpbs.ttpk_date', '<', $endDate);
 
-        $this->applyDashboardFilters($query, $request, false);
+            $this->applyDashboardFilters($query, $request, false);
 
-        $monthlyRaw = $query
-            ->selectRaw('EXTRACT(MONTH FROM rekap_kpbs.ttpk_date)::int AS month_num')
-            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik' AND rekap_kpbs.status_description = 'Dibayar AHM') AS fisik_diterima")
-            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik' AND rekap_kpbs.status_description = 'Tidak Dibayar') AS fisik_ditolak")
-            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital' AND rekap_kpbs.status_description = 'Dibayar AHM') AS digital_diterima")
-            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital' AND rekap_kpbs.status_description = 'Tidak Dibayar') AS digital_ditolak")
-            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital') AND rekap_kpbs.status_description = 'Dibayar AHM') AS tanpa_jenis_diterima")
-            ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital') AND rekap_kpbs.status_description = 'Tidak Dibayar') AS tanpa_jenis_ditolak")
-            ->groupByRaw('EXTRACT(MONTH FROM rekap_kpbs.ttpk_date)::int')
-            ->orderByRaw('month_num ASC')
-            ->get()
-            ->keyBy('month_num');
+            return $query
+                ->selectRaw('EXTRACT(MONTH FROM rekap_kpbs.ttpk_date)::int AS month_num')
+                ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik' AND rekap_kpbs.status_description = 'Dibayar AHM') AS fisik_diterima")
+                ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik' AND rekap_kpbs.status_description = 'Tidak Dibayar') AS fisik_ditolak")
+                ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital' AND rekap_kpbs.status_description = 'Dibayar AHM') AS digital_diterima")
+                ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital' AND rekap_kpbs.status_description = 'Tidak Dibayar') AS digital_ditolak")
+                ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital') AND rekap_kpbs.status_description = 'Dibayar AHM') AS tanpa_jenis_diterima")
+                ->selectRaw("COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital') AND rekap_kpbs.status_description = 'Tidak Dibayar') AS tanpa_jenis_ditolak")
+                ->groupByRaw('EXTRACT(MONTH FROM rekap_kpbs.ttpk_date)::int')
+                ->orderByRaw('month_num ASC')
+                ->get()
+                ->keyBy('month_num');
+        }, collect());
 
         $monthNames = [
             1  => ['short' => 'Jan', 'full' => 'Januari'],
@@ -545,11 +528,12 @@ class RekapKpbController extends Controller
         }
 
         return response()->json([
-            'year'    => $year,
-            'labels'  => $labels,
-            'series'  => $series,
-            'summary' => $summary,
-            'rows'    => $rows,
+            'year'       => $year,
+            'labels'     => $labels,
+            'series'     => $series,
+            'summary'    => $summary,
+            'rows'       => $rows,
+            'db_offline' => DatabaseFallback::isOffline(),
         ]);
     }
 
@@ -570,49 +554,52 @@ class RekapKpbController extends Controller
             $endDate   = sprintf('%04d-01-01', $year + 1);
         }
 
-        $query = RekapKpb::query()
-            ->leftJoin('ahass', function ($join) {
-                $join->on('rekap_kpbs.ahass_code', '=', 'ahass.kode_ahass')
-                    ->whereNull('ahass.deleted_at');
-            })
-            ->whereNotNull('rekap_kpbs.ttpk_date')
-            ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
-            ->where('rekap_kpbs.ttpk_date', '<', $endDate);
+        $rows = DatabaseFallback::run(function () use ($request, $startDate, $endDate, $status, $jenisKpb) {
+            $query = RekapKpb::query()
+                ->leftJoin('ahass', function ($join) {
+                    $join->on('rekap_kpbs.ahass_code', '=', 'ahass.kode_ahass')
+                        ->whereNull('ahass.deleted_at');
+                })
+                ->whereNotNull('rekap_kpbs.ttpk_date')
+                ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
+                ->where('rekap_kpbs.ttpk_date', '<', $endDate);
 
-        if ($status === 'diterima') {
-            $query->where('rekap_kpbs.status_description', 'Dibayar AHM');
-        } elseif ($status === 'ditolak') {
-            $query->where('rekap_kpbs.status_description', 'Tidak Dibayar');
-        }
+            if ($status === 'diterima') {
+                $query->where('rekap_kpbs.status_description', 'Dibayar AHM');
+            } elseif ($status === 'ditolak') {
+                $query->where('rekap_kpbs.status_description', 'Tidak Dibayar');
+            }
 
-        if ($jenisKpb === 'fisik') {
-            $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik'");
-        } elseif ($jenisKpb === 'digital') {
-            $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital'");
-        } elseif ($jenisKpb === 'tanpa_jenis') {
-            $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital')");
-        }
+            if ($jenisKpb === 'fisik') {
+                $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'fisik'");
+            } elseif ($jenisKpb === 'digital') {
+                $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) = 'digital'");
+            } elseif ($jenisKpb === 'tanpa_jenis') {
+                $query->whereRaw("LOWER(TRIM(COALESCE(rekap_kpbs.jenis_kpb, ''))) NOT IN ('fisik', 'digital')");
+            }
 
-        $this->applyDashboardFilters($query, $request, true);
+            $this->applyDashboardFilters($query, $request, true);
 
-        $rows = $query
-            ->select('rekap_kpbs.ahass_code', 'ahass.wilayah', 'ahass.jenis_dealer')
-            ->selectRaw('COALESCE(ahass.nama_ahass_ttpk, ahass.nama_ahass, MAX(rekap_kpbs.ahass_name), rekap_kpbs.ahass_code) AS ahass_name')
-            ->selectRaw('COUNT(*)::int AS total')
-            ->groupBy('rekap_kpbs.ahass_code', 'ahass.nama_ahass_ttpk', 'ahass.nama_ahass', 'ahass.wilayah', 'ahass.jenis_dealer')
-            ->orderByDesc('total')
-            ->get()
-            ->map(function ($item) {
-                $item->ahass_name = preg_replace('/\s+/', ' ', trim((string) $item->ahass_name));
-                $item->total = (int) $item->total;
-                return $item;
-            })
-            ->values();
+            return $query
+                ->select('rekap_kpbs.ahass_code', 'ahass.wilayah', 'ahass.jenis_dealer')
+                ->selectRaw('COALESCE(ahass.nama_ahass_ttpk, ahass.nama_ahass, MAX(rekap_kpbs.ahass_name), rekap_kpbs.ahass_code) AS ahass_name')
+                ->selectRaw('COUNT(*)::int AS total')
+                ->groupBy('rekap_kpbs.ahass_code', 'ahass.nama_ahass_ttpk', 'ahass.nama_ahass', 'ahass.wilayah', 'ahass.jenis_dealer')
+                ->orderByDesc('total')
+                ->get()
+                ->map(function ($item) {
+                    $item->ahass_name = preg_replace('/\s+/', ' ', trim((string) $item->ahass_name));
+                    $item->total = (int) $item->total;
+                    return $item;
+                })
+                ->values();
+        }, collect());
 
         return response()->json([
             'grand_total' => $rows->sum('total'),
             'total_ahass' => $rows->count(),
             'rows'        => $rows,
+            'db_offline'  => DatabaseFallback::isOffline(),
         ]);
     }
 

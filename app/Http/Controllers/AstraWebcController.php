@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AstraWebc;
 use App\Models\Ahass;
+use App\Support\DatabaseFallback;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -15,156 +16,181 @@ class AstraWebcController extends Controller
      */
     public function index()
     {
-        $ahass = Ahass::get();
+        $ahass = collect();
+        $validitas = collect();
+        $jenis_dealer = collect();
+        $dashboard = [
+            'missing_phash_total' => 0,
+            'missing_phash_dealer' => 0,
+            'missing_phash_so' => 0,
+            'last_dealer_claim' => '-',
+            'last_so_claim' => '-',
+            'count_dealer_claim' => 0,
+            'count_so_claim' => 0,
+            'last_imported_ahass_dealer' => '-',
+            'last_imported_ahass_so' => '-',
+            'last_imported_ahass_dealer_count' => 0,
+            'last_imported_ahass_so_count' => 0,
+        ];
 
-        $validitas = AstraWebc::select('validitas')
-            ->distinct()
-            ->whereNotNull('validitas')
-            ->orderBy('validitas')
-            ->pluck('validitas');
+        $loaded = DatabaseFallback::run(function () {
+            $ahass = Ahass::get();
 
-        $jenis_dealer = Ahass::select('jenis_dealer')
-            ->distinct()
-            ->whereNotNull('jenis_dealer')
-            ->orderBy('jenis_dealer')
-            ->pluck('jenis_dealer');
+            $validitas = AstraWebc::select('validitas')
+                ->distinct()
+                ->whereNotNull('validitas')
+                ->orderBy('validitas')
+                ->pluck('validitas');
 
-        $latestClaims = AstraWebc::query()
-            ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
-            ->whereNotNull('astra_webcs.tanggal_claim')
-            ->where('astra_webcs.tanggal_claim', '!=', '')
-            ->selectRaw("
-                CASE 
-                    WHEN ahass.jenis_dealer IN ('H23', 'H123') THEN 'Dealer'
-                    ELSE 'SO'
-                END as dealer_category,
-                MAX(
+            $jenis_dealer = Ahass::select('jenis_dealer')
+                ->distinct()
+                ->whereNotNull('jenis_dealer')
+                ->orderBy('jenis_dealer')
+                ->pluck('jenis_dealer');
+
+            $latestClaims = AstraWebc::query()
+                ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
+                ->whereNotNull('astra_webcs.tanggal_claim')
+                ->where('astra_webcs.tanggal_claim', '!=', '')
+                ->selectRaw("
                     CASE 
-                        WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
-                        WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
-                        ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
+                        WHEN ahass.jenis_dealer IN ('H23', 'H123') THEN 'Dealer'
+                        ELSE 'SO'
+                    END as dealer_category,
+                    MAX(
+                        CASE 
+                            WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
+                            WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
+                            ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
+                        END
+                    ) as latest_claim
+                ")
+                ->groupByRaw("
+                    CASE 
+                        WHEN ahass.jenis_dealer IN ('H23', 'H123') THEN 'Dealer'
+                        ELSE 'SO'
                     END
-                ) as latest_claim
-            ")
-            ->groupByRaw("
-                CASE 
-                    WHEN ahass.jenis_dealer IN ('H23', 'H123') THEN 'Dealer'
-                    ELSE 'SO'
-                END
-            ")
-            ->pluck('latest_claim', 'dealer_category');
+                ")
+                ->pluck('latest_claim', 'dealer_category');
 
-        $missingPhashCounts = AstraWebc::query()
-            ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
-            ->whereNull('astra_webcs.phash')
-            ->selectRaw("
-                CASE 
-                    WHEN ahass.jenis_dealer IN ('H23', 'H123') THEN 'Dealer'
-                    ELSE 'SO'
-                END as dealer_category,
-                COUNT(*) as total
-            ")
-            ->groupByRaw("
-                CASE 
-                    WHEN ahass.jenis_dealer IN ('H23', 'H123') THEN 'Dealer'
-                    ELSE 'SO'
-                END
-            ")
-            ->pluck('total', 'dealer_category');
+            $missingPhashCounts = AstraWebc::query()
+                ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
+                ->whereNull('astra_webcs.phash')
+                ->selectRaw("
+                    CASE 
+                        WHEN ahass.jenis_dealer IN ('H23', 'H123') THEN 'Dealer'
+                        ELSE 'SO'
+                    END as dealer_category,
+                    COUNT(*) as total
+                ")
+                ->groupByRaw("
+                    CASE 
+                        WHEN ahass.jenis_dealer IN ('H23', 'H123') THEN 'Dealer'
+                        ELSE 'SO'
+                    END
+                ")
+                ->pluck('total', 'dealer_category');
 
-        $dealerLatest = $latestClaims->get('Dealer');
-        $dealerMonthCount = 0;
-        if ($dealerLatest) {
-            $dDate = \Carbon\Carbon::parse($dealerLatest);
-            $dealerMonthCount = AstraWebc::query()
+            $dealerLatest = $latestClaims->get('Dealer');
+            $dealerMonthCount = 0;
+            if ($dealerLatest) {
+                $dDate = \Carbon\Carbon::parse($dealerLatest);
+                $dealerMonthCount = AstraWebc::query()
+                    ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
+                    ->whereIn('ahass.jenis_dealer', ['H23', 'H123'])
+                    ->whereRaw("TO_CHAR(
+                        CASE 
+                            WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
+                            WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
+                            ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
+                        END,
+                        'YYYY-MM'
+                    ) = ?", [$dDate->format('Y-m')])
+                    ->count();
+            }
+
+            $soLatest = $latestClaims->get('SO');
+            $soMonthCount = 0;
+            if ($soLatest) {
+                $sDate = \Carbon\Carbon::parse($soLatest);
+                $soMonthCount = AstraWebc::query()
+                    ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
+                    ->whereNotIn('ahass.jenis_dealer', ['H23', 'H123'])
+                    ->whereRaw("TO_CHAR(
+                        CASE 
+                            WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
+                            WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
+                            ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
+                        END,
+                        'YYYY-MM'
+                    ) = ?", [$sDate->format('Y-m')])
+                    ->count();
+            }
+
+            $lastImportedDealerRow = AstraWebc::query()
                 ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
                 ->whereIn('ahass.jenis_dealer', ['H23', 'H123'])
-                ->whereRaw("TO_CHAR(
-                    CASE 
-                        WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
-                        WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
-                        ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
-                    END,
-                    'YYYY-MM'
-                ) = ?", [$dDate->format('Y-m')])
-                ->count();
-        }
+                ->orderBy('astra_webcs.id', 'desc')
+                ->select('astra_webcs.kode_ahass', 'astra_webcs.nama_ahass')
+                ->first();
 
-        $soLatest = $latestClaims->get('SO');
-        $soMonthCount = 0;
-        if ($soLatest) {
-            $sDate = \Carbon\Carbon::parse($soLatest);
-            $soMonthCount = AstraWebc::query()
+            $lastImportedDealerCount = 0;
+            if ($lastImportedDealerRow && $dealerLatest) {
+                $dDate = \Carbon\Carbon::parse($dealerLatest);
+                $lastImportedDealerCount = AstraWebc::where('kode_ahass', $lastImportedDealerRow->kode_ahass)
+                    ->whereRaw("TO_CHAR(
+                        CASE 
+                            WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
+                            WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
+                            ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
+                        END,
+                        'YYYY-MM'
+                    ) = ?", [$dDate->format('Y-m')])
+                    ->count();
+            }
+
+            $lastImportedSORow = AstraWebc::query()
                 ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
                 ->whereNotIn('ahass.jenis_dealer', ['H23', 'H123'])
-                ->whereRaw("TO_CHAR(
-                    CASE 
-                        WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
-                        WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
-                        ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
-                    END,
-                    'YYYY-MM'
-                ) = ?", [$sDate->format('Y-m')])
-                ->count();
+                ->orderBy('astra_webcs.id', 'desc')
+                ->select('astra_webcs.kode_ahass', 'astra_webcs.nama_ahass')
+                ->first();
+
+            $lastImportedSOCount = 0;
+            if ($lastImportedSORow && $soLatest) {
+                $sDate = \Carbon\Carbon::parse($soLatest);
+                $lastImportedSOCount = AstraWebc::where('kode_ahass', $lastImportedSORow->kode_ahass)
+                    ->whereRaw("TO_CHAR(
+                        CASE 
+                            WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
+                            WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
+                            ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
+                        END,
+                        'YYYY-MM'
+                    ) = ?", [$sDate->format('Y-m')])
+                    ->count();
+            }
+
+            $dashboard = [
+                'missing_phash_total' => AstraWebc::whereNull('phash')->count(),
+                'missing_phash_dealer' => $missingPhashCounts->get('Dealer', 0),
+                'missing_phash_so' => $missingPhashCounts->get('SO', 0),
+                'last_dealer_claim' => $this->formatDashboardDate($dealerLatest),
+                'last_so_claim' => $this->formatDashboardDate($soLatest),
+                'count_dealer_claim' => $dealerMonthCount,
+                'count_so_claim' => $soMonthCount,
+                'last_imported_ahass_dealer' => $lastImportedDealerRow ? $lastImportedDealerRow->nama_ahass : '-',
+                'last_imported_ahass_so' => $lastImportedSORow ? $lastImportedSORow->nama_ahass : '-',
+                'last_imported_ahass_dealer_count' => $lastImportedDealerCount,
+                'last_imported_ahass_so_count' => $lastImportedSOCount,
+            ];
+
+            return compact('ahass', 'validitas', 'jenis_dealer', 'dashboard');
+        }, null);
+
+        if ($loaded !== null) {
+            extract($loaded);
         }
-
-        $lastImportedDealerRow = AstraWebc::query()
-            ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
-            ->whereIn('ahass.jenis_dealer', ['H23', 'H123'])
-            ->orderBy('astra_webcs.id', 'desc')
-            ->select('astra_webcs.kode_ahass', 'astra_webcs.nama_ahass')
-            ->first();
-            
-        $lastImportedDealerCount = 0;
-        if ($lastImportedDealerRow && $dealerLatest) {
-            $dDate = \Carbon\Carbon::parse($dealerLatest);
-            $lastImportedDealerCount = AstraWebc::where('kode_ahass', $lastImportedDealerRow->kode_ahass)
-                ->whereRaw("TO_CHAR(
-                    CASE 
-                        WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
-                        WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
-                        ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
-                    END,
-                    'YYYY-MM'
-                ) = ?", [$dDate->format('Y-m')])
-                ->count();
-        }
-
-        $lastImportedSORow = AstraWebc::query()
-            ->join('ahass', 'astra_webcs.kode_ahass', '=', 'ahass.kode_ahass')
-            ->whereNotIn('ahass.jenis_dealer', ['H23', 'H123'])
-            ->orderBy('astra_webcs.id', 'desc')
-            ->select('astra_webcs.kode_ahass', 'astra_webcs.nama_ahass')
-            ->first();
-
-        $lastImportedSOCount = 0;
-        if ($lastImportedSORow && $soLatest) {
-            $sDate = \Carbon\Carbon::parse($soLatest);
-            $lastImportedSOCount = AstraWebc::where('kode_ahass', $lastImportedSORow->kode_ahass)
-                ->whereRaw("TO_CHAR(
-                    CASE 
-                        WHEN astra_webcs.tanggal_claim LIKE '%/%' THEN TO_DATE(astra_webcs.tanggal_claim, 'DD/MM/YYYY')
-                        WHEN astra_webcs.tanggal_claim LIKE '____-__-__%' THEN TO_DATE(astra_webcs.tanggal_claim, 'YYYY-MM-DD')
-                        ELSE TO_DATE(astra_webcs.tanggal_claim, 'DD-MM-YYYY')
-                    END,
-                    'YYYY-MM'
-                ) = ?", [$sDate->format('Y-m')])
-                ->count();
-        }
-
-        $dashboard = [
-            'missing_phash_total' => AstraWebc::whereNull('phash')->count(),
-            'missing_phash_dealer' => $missingPhashCounts->get('Dealer', 0),
-            'missing_phash_so' => $missingPhashCounts->get('SO', 0),
-            'last_dealer_claim' => $this->formatDashboardDate($dealerLatest),
-            'last_so_claim' => $this->formatDashboardDate($soLatest),
-            'count_dealer_claim' => $dealerMonthCount,
-            'count_so_claim' => $soMonthCount,
-            'last_imported_ahass_dealer' => $lastImportedDealerRow ? $lastImportedDealerRow->nama_ahass : '-',
-            'last_imported_ahass_so' => $lastImportedSORow ? $lastImportedSORow->nama_ahass : '-',
-            'last_imported_ahass_dealer_count' => $lastImportedDealerCount,
-            'last_imported_ahass_so_count' => $lastImportedSOCount,
-        ];
 
         return view('astra_webc.index', compact('ahass', 'validitas', 'jenis_dealer', 'dashboard'));
     }
@@ -230,9 +256,11 @@ class AstraWebcController extends Controller
             });
         }
 
-        return DataTables::of($query)
+        $response = DatabaseFallback::run(fn () => DataTables::of($query)
             ->addIndexColumn()
-            ->make(true);
+            ->make(true), null);
+
+        return $response ?? DatabaseFallback::emptyDatatable($request);
     }
 
     /**

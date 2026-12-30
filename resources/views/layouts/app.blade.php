@@ -61,6 +61,22 @@
     @include('layouts.header')
     <!-- ========== END HEADER CONTENT ========== -->
 
+    <div id="db-offline-banner"
+        class="{{ ($dbOffline ?? false) ? '' : 'hidden' }} bg-amber-50 border-b border-amber-200 text-amber-800 px-4 py-2.5 text-xs dark:bg-amber-950/60 dark:border-amber-800/60 dark:text-amber-200">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <svg class="size-4 shrink-0 text-amber-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                </svg>
+                <span><strong>Database tidak terhubung:</strong> Koneksi ke server database sedang offline/timeout. Tampilan UI tetap dimuat tanpa data.</span>
+            </div>
+            <button type="button" onclick="document.getElementById('db-offline-banner').classList.add('hidden')"
+                class="text-amber-600 hover:text-amber-800 dark:text-amber-300 dark:hover:text-amber-100 font-semibold">
+                Tutup
+            </button>
+        </div>
+    </div>
+
     <!-- ========== MAIN CONTENT ========== -->
     @yield('main-content')
     <!-- ========== END MAIN CONTENT ========== -->
@@ -90,6 +106,21 @@
                 </tr>
             `;
         }
+
+        window.showDbOfflineBanner = function () {
+            const el = document.getElementById('db-offline-banner');
+            if (el) el.classList.remove('hidden');
+        };
+
+        window.addEventListener('load', () => {
+            if (window.jQuery) {
+                window.jQuery(document).on('xhr.dt', function (e, settings, json) {
+                    if (json && json.db_offline && window.showDbOfflineBanner) {
+                        window.showDbOfflineBanner();
+                    }
+                });
+            }
+        });
 
         function formatDate(dateString) {
             const bulan = [
