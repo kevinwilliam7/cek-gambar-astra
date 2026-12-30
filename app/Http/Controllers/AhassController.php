@@ -14,17 +14,44 @@ class AhassController extends Controller
      */
     public function index()
     {
-        $wilayah = DatabaseFallback::run(
-            fn () => Ahass::select('wilayah')->distinct()->pluck('wilayah'),
+        $allAhass = DatabaseFallback::run(
+            fn () => Ahass::select('wilayah', 'jenis_dealer')->get(),
             collect()
         );
-        $jenis_dealer = DatabaseFallback::run(
-            fn () => Ahass::select('jenis_dealer')->distinct()->pluck('jenis_dealer'),
-            collect()
-        );
+
+        $wilayahCounts = $allAhass
+            ->filter(fn ($a) => $a->wilayah !== null && trim((string) $a->wilayah) !== '')
+            ->groupBy(fn ($a) => trim((string) $a->wilayah))
+            ->map(fn ($group) => $group->count())
+            ->sortKeys();
+
+        $jenisDealerCounts = $allAhass
+            ->filter(fn ($a) => $a->jenis_dealer !== null && trim((string) $a->jenis_dealer) !== '')
+            ->groupBy(fn ($a) => trim((string) $a->jenis_dealer))
+            ->map(fn ($group) => $group->count())
+            ->sortKeys();
+
+        $wilayah = $wilayahCounts->keys()->values();
+        $jenis_dealer = $jenisDealerCounts->keys()->values();
+
+        $totalAhass = $allAhass->count();
+        $totalDealer = $allAhass->filter(fn ($a) => in_array($a->jenis_dealer, ['H23', 'H123'], true))->count();
+        $totalSo = $totalAhass - $totalDealer;
+
+        $stats = [
+            'total_ahass' => $totalAhass,
+            'total_wilayah' => $wilayah->count(),
+            'total_dealer' => $totalDealer,
+            'total_so' => $totalSo,
+            'total_jenis_dealer' => $jenis_dealer->count(),
+        ];
+
         $data = [
             'wilayah' => $wilayah,
             'jenis_dealer' => $jenis_dealer,
+            'wilayah_counts' => $wilayahCounts,
+            'jenis_dealer_counts' => $jenisDealerCounts,
+            'stats' => $stats,
         ];
         return view('ahass.index', compact('data'));
     }

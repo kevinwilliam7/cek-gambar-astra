@@ -20,9 +20,21 @@ class MotorController extends Controller
      */
     public function index()
     {
-        $motor = DatabaseFallback::run(fn () => Motor::get()->unique('type_motor'), collect());
+        $allMotors = DatabaseFallback::run(
+            fn () => Motor::withCount(['images', 'kpb_kriteria'])->get(),
+            collect()
+        );
+        $motor = $allMotors->unique('type_motor')->sortBy('type_motor')->values();
+        $stats = [
+            'total_motor' => $allMotors->count(),
+            'total_type' => $motor->count(),
+            'total_with_photos' => $allMotors->filter(fn ($m) => ($m->images_count ?? 0) > 0)->count(),
+            'total_photos' => (int) $allMotors->sum('images_count'),
+            'total_with_kpb' => $allMotors->filter(fn ($m) => ($m->kpb_kriteria_count ?? 0) > 0)->count(),
+        ];
         $data = [
             'motor' => $motor,
+            'stats' => $stats,
         ];
         return view('motor.index', compact('data'));
     }
