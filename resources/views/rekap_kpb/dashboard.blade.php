@@ -402,58 +402,147 @@
             <!-- Charts Grid -->
             <div class="grid gap-5 lg:grid-cols-3">
                 <!-- Chart Diterima AHM per Bulan -->
-                <div class="lg:col-span-2 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700 dark:bg-neutral-800 dark:shadow-none">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-neutral-700">
-                        <div>
-                            <h2 class="text-base font-bold text-slate-800 dark:text-white">
-                                Jumlah KPB Diterima AHM (Dibayar AHM) per Bulan
-                            </h2>
-                            <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
-                                Perbandingan bulanan tahun <span class="chart-year-label font-medium text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span>
-                            </p>
+                <div class="lg:col-span-2 flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-4 pb-3.5 border-b border-slate-100 dark:border-neutral-700/70">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-md shadow-emerald-500/20">
+                                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                                    Jumlah KPB Diterima AHM per Bulan
+                                </h2>
+                                <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+                                    Perbandingan klaim dibayar AHM tahun <span class="chart-year-label font-semibold text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span>
+                                </p>
+                                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                    <span id="diterima-total-pill" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200/70 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-0">
+                                        Total: -
+                                    </span>
+                                    <span id="diterima-peak-pill" class="hidden inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-neutral-700/80 dark:text-neutral-300">
+                                    </span>
+                                </div>
+                            </div>
                         </div>
-                        <span class="inline-flex items-center gap-1 py-1 px-2.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-0">
-                            Klik batang untuk detail AHASS
-                        </span>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <div class="inline-flex items-center rounded-xl border border-slate-200/80 bg-slate-100/80 p-0.5 dark:border-neutral-700 dark:bg-neutral-900/70" role="group" aria-label="Tipe grafik diterima">
+                                <button type="button" data-chart-target="diterima" data-chart-mode="bar"
+                                    class="chart-mode-btn cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all bg-white text-slate-900 shadow-xs dark:bg-neutral-700 dark:text-white">
+                                    Bar
+                                </button>
+                                <button type="button" data-chart-target="diterima" data-chart-mode="stacked"
+                                    class="chart-mode-btn cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-white">
+                                    Stacked
+                                </button>
+                                <button type="button" data-chart-target="diterima" data-chart-mode="area"
+                                    class="chart-mode-btn cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-white">
+                                    Area
+                                </button>
+                            </div>
+                            <span class="hidden sm:inline-flex items-center gap-1 py-1 px-2.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-0">
+                                Klik batang untuk detail AHASS
+                            </span>
+                        </div>
                     </div>
-                    <div id="chart-diterima" class="min-h-[320px]"></div>
+                    <div class="relative flex-1 min-h-[340px]">
+                        <div id="loading-diterima" class="hidden absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-neutral-800/70">
+                            <span class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                                <svg class="size-3.5 animate-spin text-indigo-600 dark:text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
+                                </svg>
+                                Memuat grafik...
+                            </span>
+                        </div>
+                        <div id="chart-diterima" class="min-h-[340px] cursor-pointer"></div>
+                    </div>
                 </div>
 
                 <!-- Chart Komposisi Donut -->
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700 dark:bg-neutral-800 dark:shadow-none">
-                    <div class="mb-4 pb-3 border-b border-slate-100 dark:border-neutral-700 flex items-start justify-between gap-2">
-                        <div>
-                            <h2 class="text-base font-bold text-slate-800 dark:text-white">
-                                Komposisi Tahunan
-                            </h2>
-                            <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
-                                Proporsi tahun <span class="chart-year-label font-medium text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span>
-                            </p>
+                <div class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                    <div class="mb-3 pb-3.5 border-b border-slate-100 dark:border-neutral-700/70 flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-md shadow-indigo-500/20">
+                                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z" />
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                                    Komposisi Tahunan
+                                </h2>
+                                <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+                                    Proporsi tahun <span class="chart-year-label font-semibold text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span>
+                                </p>
+                            </div>
                         </div>
-                        <span class="inline-flex items-center py-1 px-2 rounded-full text-[10px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-0">
+                        <span class="inline-flex shrink-0 items-center py-1 px-2.5 rounded-full text-[10px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-0">
                             Klik slice
                         </span>
                     </div>
-                    <div id="chart-komposisi" class="min-h-[320px] flex items-center justify-center"></div>
+                    <div id="chart-komposisi" class="min-h-[250px] flex items-center justify-center cursor-pointer"></div>
+                    <div id="donut-custom-legend" class="mt-3 space-y-1.5 border-t border-slate-100 pt-3 dark:border-neutral-700/70"></div>
                 </div>
             </div>
 
             <!-- Chart Ditolak AHM per Bulan -->
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700 dark:bg-neutral-800 dark:shadow-none">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-neutral-700">
-                    <div>
-                        <h2 class="text-base font-bold text-slate-800 dark:text-white">
-                            Jumlah KPB Ditolak AHM (Tidak Dibayar) per Bulan
-                        </h2>
-                        <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
-                            Skala khusus klaim ditolak agar tren penolakan per bulan (<span class="chart-year-label font-medium text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span>) terlihat jelas
-                        </p>
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4 pb-3.5 border-b border-slate-100 dark:border-neutral-700/70">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/20">
+                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6 9 12.75l4.286-4.286a11.948 11.948 0 0 1 4.306 6.43l.776 2.898m0 0 3.182-5.511m-3.182 5.51-5.511-3.181" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                                Jumlah KPB Ditolak AHM per Bulan
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
+                                Skala khusus klaim tidak dibayar agar tren penolakan tahun <span class="chart-year-label font-semibold text-slate-700 dark:text-neutral-300">{{ $defaultYear }}</span> terlihat jelas
+                            </p>
+                            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                <span id="ditolak-total-pill" class="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 border border-rose-200/70 dark:bg-rose-500/15 dark:text-rose-300 dark:border-0">
+                                    Total: -
+                                </span>
+                                <span id="ditolak-peak-pill" class="hidden inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-neutral-700/80 dark:text-neutral-300">
+                                </span>
+                            </div>
+                        </div>
                     </div>
-                    <span class="inline-flex items-center gap-1 py-1 px-2.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-600 border border-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:border-0">
-                        Klik batang untuk detail AHASS
-                    </span>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <div class="inline-flex items-center rounded-xl border border-slate-200/80 bg-slate-100/80 p-0.5 dark:border-neutral-700 dark:bg-neutral-900/70" role="group" aria-label="Tipe grafik ditolak">
+                            <button type="button" data-chart-target="ditolak" data-chart-mode="bar"
+                                class="chart-mode-btn cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all bg-white text-slate-900 shadow-xs dark:bg-neutral-700 dark:text-white">
+                                Bar
+                            </button>
+                            <button type="button" data-chart-target="ditolak" data-chart-mode="area"
+                                class="chart-mode-btn cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-white">
+                                Area
+                            </button>
+                        </div>
+                        <span class="hidden sm:inline-flex items-center gap-1 py-1 px-2.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-600 border border-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:border-0">
+                            Klik batang untuk detail AHASS
+                        </span>
+                    </div>
                 </div>
-                <div id="chart-ditolak" class="min-h-[300px]"></div>
+                <div class="relative min-h-[310px]">
+                    <div id="loading-ditolak" class="hidden absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-neutral-800/70">
+                        <span class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                            <svg class="size-3.5 animate-spin text-rose-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
+                            </svg>
+                            Memuat grafik...
+                        </span>
+                    </div>
+                    <div id="chart-ditolak" class="min-h-[310px] cursor-pointer"></div>
+                </div>
             </div>
 
             <!-- Monthly Summary Table -->
@@ -618,6 +707,8 @@
             let modalAhassRows = [];
             let modalAhassGrandTotal = 0;
             let currentModalContext = null;
+            let diterimaMode = 'bar';
+            let ditolakMode = 'bar';
 
             const monthFullNames = [
                 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -625,7 +716,91 @@
             ];
 
             const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+            const fmtCompact = (n) => {
+                const val = Number(n || 0);
+                if (val >= 1000000) return (val / 1000000).toFixed(1).replace('.', ',') + ' jt';
+                if (val >= 1000) {
+                    const k = val / 1000;
+                    return (Number.isInteger(k) || k >= 10 ? Math.round(k) : k.toFixed(1).replace('.', ',')) + ' rb';
+                }
+                return fmt(val);
+            };
+            const escHtml = (value) => String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
             const isDark = () => document.documentElement.classList.contains('dark');
+
+            const buildCustomTooltip = ({ series, dataPointIndex, w, year }) => {
+                if (dataPointIndex < 0) return '';
+                const dark = isDark();
+                const monthTitle = monthFullNames[dataPointIndex] || (w.globals.labels?.[dataPointIndex] ?? '');
+                const colors = w.config.colors || [];
+                const names = w.globals.seriesNames || [];
+
+                let monthTotal = 0;
+                series.forEach(s => {
+                    monthTotal += Number(s?.[dataPointIndex] ?? 0);
+                });
+
+                const rowsHtml = series.map((s, idx) => {
+                    const val = Number(s?.[dataPointIndex] ?? 0);
+                    const pctShare = monthTotal > 0 ? ((val / monthTotal) * 100).toFixed(1) : '0.0';
+                    const color = colors[idx] || '#6366f1';
+                    const name = escHtml(names[idx] || `Series ${idx + 1}`);
+                    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:3px 0;">
+                        <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;color:${dark ? '#d4d4d4' : '#475569'};">
+                            <span style="width:9px;height:9px;border-radius:999px;background:${color};flex-shrink:0;box-shadow:0 0 0 2px ${color}33;"></span>
+                            ${name}
+                        </span>
+                        <span style="font-size:12px;font-weight:700;color:${dark ? '#ffffff' : '#0f172a'};font-variant-numeric:tabular-nums;white-space:nowrap;">
+                            ${fmt(val)} <span style="font-weight:500;font-size:11px;color:${dark ? '#a3a3a3' : '#64748b'};">(${pctShare}%)</span>
+                        </span>
+                    </div>`;
+                }).join('');
+
+                return `<div style="min-width:230px;padding:10px 12px;border-radius:12px;background:${dark ? '#171717' : '#ffffff'};border:1px solid ${dark ? '#404040' : '#e2e8f0'};box-shadow:0 12px 28px -6px rgba(15,23,42,0.22);font-family:inherit;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid ${dark ? '#262626' : '#f1f5f9'};">
+                        <span style="font-size:12px;font-weight:700;color:${dark ? '#f8fafc' : '#0f172a'};">${escHtml(monthTitle)} ${escHtml(year)}</span>
+                        <span style="font-size:10px;font-weight:600;padding:2px 6px;border-radius:999px;background:${dark ? '#262626' : '#f1f5f9'};color:${dark ? '#a3a3a3' : '#64748b'};">TTPK</span>
+                    </div>
+                    ${rowsHtml}
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px dashed ${dark ? '#404040' : '#e2e8f0'};font-size:12px;">
+                        <span style="font-weight:600;color:${dark ? '#a3a3a3' : '#64748b'};">Total Bulan</span>
+                        <span style="font-weight:800;color:${dark ? '#ffffff' : '#0f172a'};font-variant-numeric:tabular-nums;">${fmt(monthTotal)} klaim</span>
+                    </div>
+                    <div style="margin-top:6px;font-size:10px;color:${dark ? '#818cf8' : '#4f46e5'};font-weight:500;">
+                        Klik grafik untuk lihat detail AHASS &rarr;
+                    </div>
+                </div>`;
+            };
+
+            const buildPeakPill = (seriesList, elId) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                const totals = Array(12).fill(0);
+                seriesList.forEach(s => {
+                    (s.data || []).forEach((v, idx) => {
+                        if (idx < 12) totals[idx] += Number(v || 0);
+                    });
+                });
+                let maxVal = 0;
+                let maxIdx = -1;
+                totals.forEach((v, idx) => {
+                    if (v > maxVal) {
+                        maxVal = v;
+                        maxIdx = idx;
+                    }
+                });
+                if (maxIdx >= 0 && maxVal > 0) {
+                    el.textContent = `Puncak: ${monthFullNames[maxIdx]} (${fmt(maxVal)})`;
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            };
 
             const modalEl = document.getElementById('modal-ahass-detail');
             const modalSearchEl = document.getElementById('modal-ahass-search');
@@ -686,12 +861,12 @@
                 tbody.innerHTML = filtered.map((r, idx) => {
                     const pct = modalAhassGrandTotal > 0 ? ((r.total / modalAhassGrandTotal) * 100).toFixed(2) : '0.00';
                     return `<tr class="modal-ahass-row cursor-pointer hover:bg-indigo-50/70 dark:hover:bg-neutral-700/40 transition-colors"
-                        data-ahass-code="${r.ahass_code ?? ''}" data-ahass-name="${(r.ahass_name ?? '').replace(/"/g, '&quot;')}">
+                        data-ahass-code="${escHtml(r.ahass_code ?? '')}" data-ahass-name="${escHtml(r.ahass_name ?? '')}">
                         <td class="px-3 py-2 text-gray-400">${idx + 1}</td>
-                        <td class="px-3 py-2 font-mono font-medium text-indigo-600 dark:text-indigo-400">${r.ahass_code ?? '-'}</td>
-                        <td class="px-3 py-2 font-medium">${r.ahass_name ?? '-'}</td>
-                        <td class="px-3 py-2 text-gray-500 dark:text-neutral-400">${r.wilayah ?? '-'}</td>
-                        <td class="px-3 py-2">${r.jenis_dealer ?? '-'}</td>
+                        <td class="px-3 py-2 font-mono font-medium text-indigo-600 dark:text-indigo-400">${escHtml(r.ahass_code ?? '-')}</td>
+                        <td class="px-3 py-2 font-medium">${escHtml(r.ahass_name ?? '-')}</td>
+                        <td class="px-3 py-2 text-gray-500 dark:text-neutral-400">${escHtml(r.wilayah ?? '-')}</td>
+                        <td class="px-3 py-2">${escHtml(r.jenis_dealer ?? '-')}</td>
                         <td class="px-3 py-2 text-right font-semibold tabular-nums">${fmt(r.total)}</td>
                         <td class="px-3 py-2 text-right text-gray-500 dark:text-neutral-400 tabular-nums">${pct}%</td>
                     </tr>`;
@@ -761,17 +936,22 @@
                     document.getElementById('modal-chart-note').textContent =
                         modalAhassRows.length > 15 ? `(Menampilkan Top 15 dari ${modalAhassRows.length} AHASS)` : `(${modalAhassRows.length} AHASS)`;
 
-                    const themeMode = isDark() ? 'dark' : 'light';
-                    const labelColor = isDark() ? '#d4d4d4' : '#475569';
-                    const gridColor = isDark() ? '#262626' : '#e2e8f0';
-                    const chartHeight = Math.max(240, topRows.length * 34 + 60);
+                    const dark = isDark();
+                    const themeMode = dark ? 'dark' : 'light';
+                    const labelColor = dark ? '#d4d4d4' : '#475569';
+                    const gridColor = dark ? '#262626' : '#e2e8f0';
+                    const trackColor = dark ? '#262626' : '#f1f5f9';
+                    const chartHeight = Math.max(240, topRows.length * 36 + 60);
 
                     if (chartAhassDetail) chartAhassDetail.destroy();
                     chartAhassDetail = new ApexCharts(document.querySelector('#chart-ahass-detail'), {
                         chart: {
                             type: 'bar',
                             height: chartHeight,
-                            toolbar: { show: true },
+                            toolbar: {
+                                show: true,
+                                tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false },
+                            },
                             background: 'transparent',
                             fontFamily: 'inherit',
                             events: {
@@ -787,37 +967,77 @@
                             name: label,
                             data: topRows.map(r => r.total),
                         }],
-                        colors: [isRejected ? '#e11d48' : '#10b981'],
+                        colors: [isRejected ? '#f43f5e' : '#10b981'],
+                        fill: {
+                            type: 'gradient',
+                            gradient: {
+                                shade: 'light',
+                                type: 'horizontal',
+                                shadeIntensity: 0.2,
+                                gradientToColors: [isRejected ? '#e11d48' : '#0d9488'],
+                                opacityFrom: 0.9,
+                                opacityTo: 1,
+                                stops: [0, 100],
+                            },
+                        },
                         plotOptions: {
                             bar: {
                                 horizontal: true,
-                                barHeight: '65%',
-                                borderRadius: 4,
+                                barHeight: '62%',
+                                borderRadius: 6,
+                                borderRadiusApplication: 'end',
+                                colors: {
+                                    backgroundBarColors: [trackColor],
+                                    backgroundBarRadius: 6,
+                                },
                                 dataLabels: { position: 'top' },
                             },
                         },
                         dataLabels: {
                             enabled: true,
-                            offsetX: 6,
-                            style: { fontSize: '11px', colors: [labelColor] },
-                            formatter: (val) => fmt(val),
+                            offsetX: 8,
+                            style: { fontSize: '11px', fontWeight: 600, colors: [labelColor] },
+                            formatter: (val) => {
+                                const share = modalAhassGrandTotal > 0 ? ((val / modalAhassGrandTotal) * 100).toFixed(1) : '0.0';
+                                return `${fmt(val)} (${share}%)`;
+                            },
                         },
                         xaxis: {
                             categories: topRows.map(r => `${r.ahass_name} (${r.ahass_code})`),
+                            axisBorder: { show: false },
+                            axisTicks: { show: false },
                             labels: {
-                                style: { colors: labelColor },
-                                formatter: (val) => fmt(val),
+                                style: { colors: labelColor, fontSize: '11px' },
+                                formatter: (val) => fmtCompact(val),
                             },
                         },
                         yaxis: {
                             labels: {
                                 maxWidth: 260,
-                                style: { colors: labelColor, fontSize: '11px' },
+                                style: { colors: labelColor, fontSize: '11px', fontWeight: 500 },
                             },
                         },
-                        grid: { borderColor: gridColor },
+                        grid: {
+                            borderColor: gridColor,
+                            strokeDashArray: 4,
+                            xaxis: { lines: { show: true } },
+                            yaxis: { lines: { show: false } },
+                        },
                         tooltip: {
-                            y: { formatter: (val) => `${fmt(val)} klaim` },
+                            custom: ({ dataPointIndex }) => {
+                                const item = topRows[dataPointIndex];
+                                if (!item) return '';
+                                const share = modalAhassGrandTotal > 0 ? ((item.total / modalAhassGrandTotal) * 100).toFixed(2) : '0.00';
+                                return `<div style="min-width:210px;padding:10px 12px;border-radius:12px;background:${dark ? '#171717' : '#ffffff'};border:1px solid ${dark ? '#404040' : '#e2e8f0'};box-shadow:0 10px 25px -5px rgba(15,23,42,0.2);">
+                                    <div style="font-size:12px;font-weight:700;color:${dark ? '#f8fafc' : '#0f172a'};">${escHtml(item.ahass_name)}</div>
+                                    <div style="font-size:11px;color:${dark ? '#a3a3a3' : '#64748b'};margin-bottom:6px;">${escHtml(item.ahass_code)} &middot; ${escHtml(item.wilayah || '-')}</div>
+                                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;">
+                                        <span style="color:${dark ? '#d4d4d4' : '#475569'};">Jumlah</span>
+                                        <span style="font-weight:700;color:${isRejected ? '#fb7185' : '#10b981'};font-variant-numeric:tabular-nums;">${fmt(item.total)} (${share}%)</span>
+                                    </div>
+                                    <div style="margin-top:6px;font-size:10px;color:${dark ? '#818cf8' : '#4f46e5'};">Klik batang untuk buka Rekap KPB &rarr;</div>
+                                </div>`;
+                            },
                         },
                     });
 
@@ -881,9 +1101,10 @@
                     banner.classList.add('hidden');
                 }
 
-                const themeMode = isDark() ? 'dark' : 'light';
-                const labelColor = isDark() ? '#a3a3a3' : '#475569';
-                const gridColor = isDark() ? '#262626' : '#f1f5f9';
+                const dark = isDark();
+                const themeMode = dark ? 'dark' : 'light';
+                const labelColor = dark ? '#a3a3a3' : '#64748b';
+                const gridColor = dark ? '#2e2e2e' : '#f1f5f9';
 
                 // Series berdasarkan filter Jenis KPB
                 const acceptedSeries = [];
@@ -894,124 +1115,198 @@
                 const rejectedColors = [];
 
                 if (showJenis('fisik')) {
-                    acceptedSeries.push({ name: 'Fisik (Diterima AHM)', data: data.series.fisik_diterima });
+                    acceptedSeries.push({ name: 'Fisik', data: data.series.fisik_diterima });
                     acceptedMeta.push({ jenis_kpb: 'fisik', status: 'diterima', label: 'Fisik — Diterima AHM' });
                     acceptedColors.push('#10b981');
 
-                    rejectedSeries.push({ name: 'Fisik (Ditolak AHM)', data: data.series.fisik_ditolak });
+                    rejectedSeries.push({ name: 'Fisik', data: data.series.fisik_ditolak });
                     rejectedMeta.push({ jenis_kpb: 'fisik', status: 'ditolak', label: 'Fisik — Ditolak AHM' });
                     rejectedColors.push('#f97316');
                 }
                 if (showJenis('digital')) {
-                    acceptedSeries.push({ name: 'Digital (Diterima AHM)', data: data.series.digital_diterima });
+                    acceptedSeries.push({ name: 'Digital', data: data.series.digital_diterima });
                     acceptedMeta.push({ jenis_kpb: 'digital', status: 'diterima', label: 'Digital — Diterima AHM' });
-                    acceptedColors.push('#0284c7');
+                    acceptedColors.push('#0ea5e9');
 
-                    rejectedSeries.push({ name: 'Digital (Ditolak AHM)', data: data.series.digital_ditolak });
+                    rejectedSeries.push({ name: 'Digital', data: data.series.digital_ditolak });
                     rejectedMeta.push({ jenis_kpb: 'digital', status: 'ditolak', label: 'Digital — Ditolak AHM' });
                     rejectedColors.push('#e11d48');
                 }
                 if (selectedJenisKpb.includes('tanpa_jenis') || (selectedJenisKpb.length === 0 && tanpaJenisTotal > 0)) {
-                    acceptedSeries.push({ name: 'Belum Terkategori (Diterima AHM)', data: data.series.tanpa_jenis_diterima });
+                    acceptedSeries.push({ name: 'Belum Terkategori', data: data.series.tanpa_jenis_diterima });
                     acceptedMeta.push({ jenis_kpb: 'tanpa_jenis', status: 'diterima', label: 'Belum Terkategori — Diterima AHM' });
                     acceptedColors.push('#f59e0b');
 
-                    rejectedSeries.push({ name: 'Belum Terkategori (Ditolak AHM)', data: data.series.tanpa_jenis_ditolak });
+                    rejectedSeries.push({ name: 'Belum Terkategori', data: data.series.tanpa_jenis_ditolak });
                     rejectedMeta.push({ jenis_kpb: 'tanpa_jenis', status: 'ditolak', label: 'Belum Terkategori — Ditolak AHM' });
                     rejectedColors.push('#a855f7');
                 }
 
-                const baseBarOptions = {
-                    chart: {
-                        type: 'bar',
-                        height: 320,
-                        toolbar: { show: true },
-                        background: 'transparent',
-                        fontFamily: 'inherit',
-                    },
-                    theme: { mode: themeMode },
-                    plotOptions: {
-                        bar: {
-                            horizontal: false,
-                            columnWidth: '58%',
-                            borderRadius: 6,
-                            borderRadiusApplication: 'end',
+                // Update pill summary headers
+                const diterimaSum = acceptedSeries.reduce((acc, ser) => acc + (ser.data || []).reduce((a, b) => a + Number(b || 0), 0), 0);
+                const ditolakSum = rejectedSeries.reduce((acc, ser) => acc + (ser.data || []).reduce((a, b) => a + Number(b || 0), 0), 0);
+                document.getElementById('diterima-total-pill').textContent = `Total: ${fmt(diterimaSum)} klaim`;
+                document.getElementById('ditolak-total-pill').textContent = `Total: ${fmt(ditolakSum)} klaim`;
+                buildPeakPill(acceptedSeries, 'diterima-peak-pill');
+                buildPeakPill(rejectedSeries, 'ditolak-peak-pill');
+
+                const buildTimeSeriesOptions = ({ mode, height, series, colors, metaList, year }) => {
+                    const isArea = mode === 'area';
+                    const isStacked = mode === 'stacked';
+
+                    const handleSelect = (seriesIndex, dataPointIndex) => {
+                        const meta = metaList[seriesIndex];
+                        if (!meta || dataPointIndex < 0) return;
+                        openAhassDetailModal({
+                            year,
+                            month: dataPointIndex + 1,
+                            status: meta.status,
+                            jenis_kpb: meta.jenis_kpb,
+                            label: meta.label,
+                        });
+                    };
+
+                    return {
+                        chart: {
+                            type: isArea ? 'area' : 'bar',
+                            height,
+                            stacked: isStacked,
+                            toolbar: {
+                                show: true,
+                                tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false },
+                            },
+                            animations: {
+                                enabled: true,
+                                speed: 450,
+                                animateGradually: { enabled: true, delay: 40 },
+                            },
+                            dropShadow: isArea ? {
+                                enabled: true,
+                                top: 3,
+                                left: 0,
+                                blur: 5,
+                                opacity: dark ? 0.25 : 0.12,
+                            } : { enabled: false },
+                            background: 'transparent',
+                            fontFamily: 'inherit',
+                            events: {
+                                dataPointSelection: (event, chartContext, config) => {
+                                    handleSelect(config.seriesIndex, config.dataPointIndex);
+                                },
+                                markerClick: (event, chartContext, { seriesIndex, dataPointIndex }) => {
+                                    handleSelect(seriesIndex, dataPointIndex);
+                                },
+                            },
                         },
-                    },
-                    dataLabels: { enabled: false },
-                    stroke: { show: true, width: 2, colors: ['transparent'] },
-                    xaxis: {
-                        categories: data.labels,
-                        axisBorder: { color: gridColor },
-                        axisTicks: { color: gridColor },
-                        labels: { style: { colors: labelColor, fontWeight: 500 } },
-                    },
-                    yaxis: {
-                        labels: {
-                            style: { colors: labelColor },
-                            formatter: (val) => fmt(val),
+                        theme: { mode: themeMode },
+                        series,
+                        colors,
+                        plotOptions: isArea ? {} : {
+                            bar: {
+                                horizontal: false,
+                                columnWidth: isStacked ? '52%' : '62%',
+                                borderRadius: isStacked ? 4 : 7,
+                                borderRadiusApplication: 'end',
+                                borderRadiusWhenStacked: 'last',
+                            },
                         },
-                    },
-                    grid: {
-                        borderColor: gridColor,
-                        strokeDashArray: 4,
-                    },
-                    tooltip: {
-                        y: { formatter: (val) => `${fmt(val)} klaim` },
-                    },
-                    legend: {
-                        position: 'top',
-                        labels: { colors: labelColor },
-                    },
+                        fill: isArea ? {
+                            type: 'gradient',
+                            gradient: {
+                                shadeIntensity: 1,
+                                opacityFrom: dark ? 0.36 : 0.42,
+                                opacityTo: 0.03,
+                                stops: [0, 92, 100],
+                            },
+                        } : {
+                            type: 'gradient',
+                            gradient: {
+                                shade: dark ? 'dark' : 'light',
+                                type: 'vertical',
+                                shadeIntensity: 0.22,
+                                opacityFrom: 0.96,
+                                opacityTo: 0.80,
+                                stops: [0, 100],
+                            },
+                        },
+                        stroke: isArea
+                            ? { show: true, curve: 'smooth', width: 2.5 }
+                            : { show: true, width: isStacked ? 1.5 : 2, colors: [dark ? '#262626' : '#ffffff'] },
+                        markers: isArea ? {
+                            size: 3.5,
+                            strokeWidth: 2,
+                            strokeColors: dark ? '#262626' : '#ffffff',
+                            hover: { size: 6.5 },
+                        } : { size: 0 },
+                        dataLabels: { enabled: false },
+                        xaxis: {
+                            categories: data.labels,
+                            axisBorder: { show: false },
+                            axisTicks: { show: false },
+                            labels: {
+                                style: { colors: labelColor, fontWeight: 600, fontSize: '12px' },
+                            },
+                            crosshairs: {
+                                show: true,
+                                stroke: { color: dark ? '#404040' : '#cbd5e1', width: 1, dashArray: 4 },
+                            },
+                        },
+                        yaxis: {
+                            labels: {
+                                style: { colors: labelColor, fontSize: '11px', fontWeight: 500 },
+                                formatter: (val) => fmtCompact(val),
+                            },
+                        },
+                        grid: {
+                            borderColor: gridColor,
+                            strokeDashArray: 4,
+                            padding: { left: 6, right: 6, top: 4 },
+                            xaxis: { lines: { show: false } },
+                            yaxis: { lines: { show: true } },
+                        },
+                        tooltip: {
+                            shared: true,
+                            intersect: false,
+                            custom: (ctx) => buildCustomTooltip({ ...ctx, year }),
+                        },
+                        legend: {
+                            position: 'top',
+                            horizontalAlign: 'left',
+                            fontSize: '12px',
+                            fontWeight: 500,
+                            itemMargin: { horizontal: 12, vertical: 4 },
+                            markers: { size: 7, shape: 'circle', offsetX: -2 },
+                            labels: { colors: labelColor },
+                        },
+                    };
                 };
 
                 if (chartDiterima) chartDiterima.destroy();
-                chartDiterima = new ApexCharts(document.querySelector('#chart-diterima'), {
-                    ...baseBarOptions,
-                    chart: {
-                        ...baseBarOptions.chart,
-                        events: {
-                            dataPointSelection: (event, chartContext, config) => {
-                                const meta = acceptedMeta[config.seriesIndex];
-                                if (!meta || config.dataPointIndex < 0) return;
-                                openAhassDetailModal({
-                                    year: data.year,
-                                    month: config.dataPointIndex + 1,
-                                    status: meta.status,
-                                    jenis_kpb: meta.jenis_kpb,
-                                    label: meta.label,
-                                });
-                            },
-                        },
-                    },
-                    series: acceptedSeries,
-                    colors: acceptedColors,
-                });
+                chartDiterima = new ApexCharts(
+                    document.querySelector('#chart-diterima'),
+                    buildTimeSeriesOptions({
+                        mode: diterimaMode,
+                        height: 340,
+                        series: acceptedSeries,
+                        colors: acceptedColors,
+                        metaList: acceptedMeta,
+                        year: data.year,
+                    })
+                );
                 chartDiterima.render();
 
                 if (chartDitolak) chartDitolak.destroy();
-                chartDitolak = new ApexCharts(document.querySelector('#chart-ditolak'), {
-                    ...baseBarOptions,
-                    chart: {
-                        ...baseBarOptions.chart,
-                        height: 300,
-                        events: {
-                            dataPointSelection: (event, chartContext, config) => {
-                                const meta = rejectedMeta[config.seriesIndex];
-                                if (!meta || config.dataPointIndex < 0) return;
-                                openAhassDetailModal({
-                                    year: data.year,
-                                    month: config.dataPointIndex + 1,
-                                    status: meta.status,
-                                    jenis_kpb: meta.jenis_kpb,
-                                    label: meta.label,
-                                });
-                            },
-                        },
-                    },
-                    series: rejectedSeries,
-                    colors: rejectedColors,
-                });
+                chartDitolak = new ApexCharts(
+                    document.querySelector('#chart-ditolak'),
+                    buildTimeSeriesOptions({
+                        mode: ditolakMode,
+                        height: 310,
+                        series: rejectedSeries,
+                        colors: rejectedColors,
+                        metaList: rejectedMeta,
+                        year: data.year,
+                    })
+                );
                 chartDitolak.render();
 
                 // Donut Chart Komposisi
@@ -1032,7 +1327,7 @@
                 if (showJenis('digital')) {
                     donutLabels.push('Digital Diterima', 'Digital Ditolak');
                     donutSeries.push(s.digital_diterima, s.digital_ditolak);
-                    donutColors.push('#0284c7', '#e11d48');
+                    donutColors.push('#0ea5e9', '#e11d48');
                     donutMeta.push(
                         { jenis_kpb: 'digital', status: 'diterima', label: 'Digital — Diterima AHM' },
                         { jenis_kpb: 'digital', status: 'ditolak', label: 'Digital — Ditolak AHM' }
@@ -1049,60 +1344,142 @@
                 }
 
                 const donutTotal = donutSeries.reduce((sum, val) => sum + Number(val || 0), 0);
+                const donutEl = document.querySelector('#chart-komposisi');
 
                 if (chartKomposisi) chartKomposisi.destroy();
-                chartKomposisi = new ApexCharts(document.querySelector('#chart-komposisi'), {
-                    chart: {
-                        type: 'donut',
-                        height: 320,
-                        background: 'transparent',
-                        fontFamily: 'inherit',
-                        events: {
-                            dataPointSelection: (event, chartContext, config) => {
-                                const meta = donutMeta[config.dataPointIndex];
-                                if (!meta) return;
-                                openAhassDetailModal({
-                                    year: data.year,
-                                    month: 'all',
-                                    status: meta.status,
-                                    jenis_kpb: meta.jenis_kpb,
-                                    label: meta.label,
-                                });
+                if (donutTotal === 0) {
+                    donutEl.innerHTML = `<div class="py-10 text-center">
+                        <p class="text-sm font-medium text-slate-500 dark:text-neutral-400">Belum ada data pada tahun ${escHtml(data.year)}</p>
+                    </div>`;
+                    chartKomposisi = null;
+                } else {
+                    donutEl.innerHTML = '';
+                    chartKomposisi = new ApexCharts(donutEl, {
+                        chart: {
+                            type: 'donut',
+                            height: 250,
+                            background: 'transparent',
+                            fontFamily: 'inherit',
+                            animations: { enabled: true, speed: 500 },
+                            events: {
+                                dataPointSelection: (event, chartContext, config) => {
+                                    const meta = donutMeta[config.dataPointIndex];
+                                    if (!meta) return;
+                                    openAhassDetailModal({
+                                        year: data.year,
+                                        month: 'all',
+                                        status: meta.status,
+                                        jenis_kpb: meta.jenis_kpb,
+                                        label: meta.label,
+                                    });
+                                },
                             },
                         },
-                    },
-                    theme: { mode: themeMode },
-                    series: donutSeries,
-                    labels: donutLabels,
-                    colors: donutColors,
-                    legend: {
-                        position: 'bottom',
-                        labels: { colors: labelColor },
-                    },
-                    dataLabels: {
-                        enabled: true,
-                        formatter: (val) => `${val.toFixed(1)}%`,
-                    },
-                    tooltip: {
-                        y: { formatter: (val) => `${fmt(val)} klaim` },
-                    },
-                    plotOptions: {
-                        pie: {
-                            donut: {
-                                size: '65%',
-                                labels: {
-                                    show: true,
-                                    total: {
+                        theme: { mode: themeMode },
+                        series: donutSeries,
+                        labels: donutLabels,
+                        colors: donutColors,
+                        stroke: {
+                            width: 3,
+                            colors: [dark ? '#262626' : '#ffffff'],
+                        },
+                        fill: {
+                            type: 'gradient',
+                            gradient: {
+                                shade: 'dark',
+                                type: 'vertical',
+                                shadeIntensity: 0.12,
+                                opacityFrom: 1,
+                                opacityTo: 0.9,
+                            },
+                        },
+                        legend: { show: false },
+                        dataLabels: {
+                            enabled: true,
+                            dropShadow: { enabled: false },
+                            style: { fontSize: '11px', fontWeight: 700, colors: ['#ffffff'] },
+                            formatter: (val) => (val >= 2 ? `${val.toFixed(1)}%` : ''),
+                        },
+                        tooltip: {
+                            y: {
+                                formatter: (val) => {
+                                    const share = donutTotal > 0 ? ((val / donutTotal) * 100).toFixed(2) : '0.00';
+                                    return `${fmt(val)} klaim (${share}%)`;
+                                },
+                            },
+                        },
+                        plotOptions: {
+                            pie: {
+                                expandOnClick: true,
+                                donut: {
+                                    size: '72%',
+                                    labels: {
                                         show: true,
-                                        label: 'Total Klaim',
-                                        formatter: () => fmt(donutTotal),
+                                        name: {
+                                            show: true,
+                                            fontSize: '11px',
+                                            fontWeight: 600,
+                                            color: labelColor,
+                                            offsetY: -4,
+                                        },
+                                        value: {
+                                            show: true,
+                                            fontSize: '20px',
+                                            fontWeight: 800,
+                                            color: dark ? '#ffffff' : '#0f172a',
+                                            offsetY: 4,
+                                            formatter: (val) => fmt(val),
+                                        },
+                                        total: {
+                                            show: true,
+                                            label: 'Total Klaim',
+                                            fontSize: '11px',
+                                            fontWeight: 600,
+                                            color: labelColor,
+                                            formatter: () => fmt(donutTotal),
+                                        },
                                     },
                                 },
                             },
                         },
-                    },
-                });
-                chartKomposisi.render();
+                    });
+                    chartKomposisi.render();
+                }
+
+                // Interactive Custom Legend for Donut
+                const legendContainer = document.getElementById('donut-custom-legend');
+                if (legendContainer) {
+                    legendContainer.innerHTML = donutLabels.map((lbl, idx) => {
+                        const val = Number(donutSeries[idx] || 0);
+                        const share = donutTotal > 0 ? ((val / donutTotal) * 100).toFixed(2) : '0.00';
+                        const color = donutColors[idx];
+                        return `<button type="button" data-donut-idx="${idx}"
+                            class="donut-legend-item flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left transition-colors hover:bg-slate-100/80 dark:hover:bg-neutral-700/40">
+                            <span class="flex items-center gap-2 min-w-0">
+                                <span class="size-2.5 shrink-0 rounded-full" style="background:${color};box-shadow:0 0 0 3px ${color}26;"></span>
+                                <span class="truncate text-xs font-medium text-slate-700 dark:text-neutral-200">${escHtml(lbl)}</span>
+                            </span>
+                            <span class="flex shrink-0 items-center gap-2 tabular-nums">
+                                <span class="text-xs font-bold text-slate-900 dark:text-white">${fmt(val)}</span>
+                                <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-neutral-700/80 dark:text-neutral-300">${share}%</span>
+                            </span>
+                        </button>`;
+                    }).join('');
+
+                    legendContainer.querySelectorAll('.donut-legend-item').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const meta = donutMeta[Number(btn.dataset.donutIdx)];
+                            if (!meta) return;
+                            openAhassDetailModal({
+                                year: data.year,
+                                month: 'all',
+                                status: meta.status,
+                                jenis_kpb: meta.jenis_kpb,
+                                label: meta.label,
+                            });
+                        });
+                    });
+                }
 
                 // Monthly Table
                 const cellBtn = (val, monthNum, status, jenis, label, extraClass = '') => {
@@ -1156,7 +1533,51 @@
                 </tr>`;
             }
 
+            // Segmented Chart Mode Switcher
+            document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.chartTarget;
+                    const mode = btn.dataset.chartMode;
+                    if (target === 'diterima') {
+                        diterimaMode = mode;
+                    } else if (target === 'ditolak') {
+                        ditolakMode = mode;
+                    }
+
+                    const activeClasses = ['bg-white', 'text-slate-900', 'shadow-xs', 'dark:bg-neutral-700', 'dark:text-white'];
+                    const inactiveClasses = ['text-slate-500', 'hover:text-slate-800', 'dark:text-neutral-400', 'dark:hover:text-white'];
+
+                    document.querySelectorAll(`.chart-mode-btn[data-chart-target="${target}"]`).forEach(sibling => {
+                        const isActive = sibling.dataset.chartMode === mode;
+                        activeClasses.forEach(c => sibling.classList.toggle(c, isActive));
+                        inactiveClasses.forEach(c => sibling.classList.toggle(c, !isActive));
+                    });
+
+                    if (latestPayload) {
+                        renderAll(latestPayload);
+                    }
+                });
+            });
+
+            // Live Dark / Light Mode Chart Sync
+            let lastDarkState = isDark();
+            const themeObserver = new MutationObserver(() => {
+                const nowDark = isDark();
+                if (nowDark !== lastDarkState) {
+                    lastDarkState = nowDark;
+                    if (latestPayload) {
+                        renderAll(latestPayload);
+                    }
+                }
+            });
+            themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
             async function loadChartData() {
+                const loadingDiterima = document.getElementById('loading-diterima');
+                const loadingDitolak = document.getElementById('loading-ditolak');
+                if (loadingDiterima) loadingDiterima.classList.remove('hidden');
+                if (loadingDitolak) loadingDitolak.classList.remove('hidden');
+
                 const params = new URLSearchParams({
                     year: getSelectedYear(),
                 });
@@ -1174,6 +1595,9 @@
                     renderAll(data);
                 } catch (err) {
                     console.error(err);
+                } finally {
+                    if (loadingDiterima) loadingDiterima.classList.add('hidden');
+                    if (loadingDitolak) loadingDitolak.classList.add('hidden');
                 }
             }
 
