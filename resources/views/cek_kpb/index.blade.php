@@ -10,7 +10,7 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 text-xs text-indigo-300 font-semibold uppercase tracking-wider mb-1.5">
-                        <a href="{{ route('home.index') }}" class="text-white/70 hover:text-white transition-colors">Home</a>
+                        <a href="{{ route('home.index') }}" class="text-white/70 hover:text-white transition-colors">Dashboard</a>
                         <span class="text-white/40">/</span>
                         <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/10 text-indigo-200">
                             <span class="size-1.5 rounded-full bg-emerald-400"></span>
