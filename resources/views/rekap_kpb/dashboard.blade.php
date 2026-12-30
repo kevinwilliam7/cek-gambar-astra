@@ -12,10 +12,8 @@
                     <div class="flex items-center gap-2 text-xs text-indigo-300 font-semibold uppercase tracking-wider mb-1.5">
                         <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/10 text-indigo-200">
                             <span class="size-1.5 rounded-full bg-emerald-400"></span>
-                            Home
+                            Dashboard
                         </span>
-                        <span class="text-white/40">/</span>
-                        <a href="{{ route('rekap-kpb.index') }}" class="text-white/70 hover:text-white transition-colors">Rekap KPB</a>
                     </div>
                     <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">
                         Dashboard KPB Fisik & Digital

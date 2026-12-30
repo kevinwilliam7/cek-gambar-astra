@@ -3,20 +3,31 @@
 @section('main-content')
     <div
         class="relative px-2 sm:px-5 py-5
-     before:absolute before:top-0 before:start-0 before:-z-1 before:w-full before:h-112.5 before:bg-slate-900 dark:before:bg-slate-900
-     animate-slide-down">
-        <div class="max-w-max mx-auto flex flex-col gap-y-5 pt-4 md:pt-16">
+        before:absolute before:top-0 before:start-0 before:-z-1 before:w-full before:h-80 before:bg-gradient-to-b before:from-slate-900 before:via-slate-900 before:to-indigo-950 dark:before:from-slate-900 dark:before:via-slate-900 dark:before:to-slate-950
+        animate-slide-down">
+        <div class="max-w-max mx-auto flex flex-col gap-y-5 pt-4 md:pt-10">
             <!-- Header -->
-            <div class="mb-4 flex flex-col justify-center gap-y-3 text-center">
-                <h1 class="text-2xl md:text-3xl font-semibold text-white">
-                    Rekap Kupon Perawatan Berkala (KPB)
-                </h1>
-                <p class="text-sm text-white/70">
-                    History / Rekapitulasi Klaim KPB
-                </p>
-                <div class="flex justify-center">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-indigo-300 font-semibold uppercase tracking-wider mb-1.5">
+                        <a href="{{ route('home.index') }}" class="text-white/70 hover:text-white transition-colors">Dashboard</a>
+                        <span class="text-white/40">/</span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/10 text-indigo-200">
+                            <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                            Rekap KPB
+                        </span>
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">
+                        Rekap Kupon Perawatan Berkala (KPB)
+                    </h1>
+                    <p class="text-sm text-slate-300 mt-1">
+                        History &amp; rekapitulasi klaim KPB Fisik, Digital, serta relasi Faktur Pajak AHASS
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
                     <a href="{{ route('home.index') }}"
-                        class="inline-flex items-center gap-x-2 py-2 px-3.5 text-xs font-medium rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors">
+                        class="inline-flex items-center gap-x-2 py-2 px-4 text-xs font-semibold rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm transition-all">
                         <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
                         </svg>
@@ -26,143 +37,265 @@
             </div>
             <!-- End Header -->
 
-            <!-- Mini Dashboard -->
-            <div class="grid gap-4 md:grid-cols-3">
+            @php
+                $bulanIndo = [
+                    '01' => 'Januari', '02' => 'Februari', '03' => 'Maret',
+                    '04' => 'April', '05' => 'Mei', '06' => 'Juni',
+                    '07' => 'Juli', '08' => 'Agustus', '09' => 'September',
+                    '10' => 'Oktober', '11' => 'November', '12' => 'Desember',
+                ];
+                $bulanIndoShort = [
+                    '01' => 'Jan', '02' => 'Feb', '03' => 'Mar',
+                    '04' => 'Apr', '05' => 'Mei', '06' => 'Jun',
+                    '07' => 'Jul', '08' => 'Agu', '09' => 'Sep',
+                    '10' => 'Okt', '11' => 'Nov', '12' => 'Des',
+                ];
+
+                $latestMonthRaw = $data['dashboard']['latest_month'] ?? null;
+                if ($latestMonthRaw && preg_match('/^(\d{2})_(\d{4})$/', (string) $latestMonthRaw, $m)) {
+                    $latestMonthLabel = ($bulanIndo[$m[1]] ?? $m[1]) . ' ' . $m[2];
+                } else {
+                    $latestMonthLabel = $latestMonthRaw ?: '-';
+                }
+
+                $formatDate = function ($dateStr) use ($bulanIndoShort) {
+                    if (empty($dateStr) || $dateStr === '-') {
+                        return '-';
+                    }
+                    try {
+                        $c = \Carbon\Carbon::parse($dateStr);
+                        return $c->format('d') . ' ' . ($bulanIndoShort[$c->format('m')] ?? $c->format('M')) . ' ' . $c->format('Y');
+                    } catch (\Throwable $e) {
+                        return (string) $dateStr;
+                    }
+                };
+
+                $dealerDateFormatted = $formatDate($data['dashboard']['ttpk_terakhir_dealer_date'] ?? '-');
+                $soDateFormatted = $formatDate($data['dashboard']['ttpk_terakhir_so_date'] ?? '-');
+                $dealerList = $data['dashboard']['list_ttpk_date_dealer'] ?? collect();
+                $soList = $data['dashboard']['list_ttpk_date_so'] ?? collect();
+                $dealerCount = $dealerList->count();
+                $soCount = $soList->count();
+            @endphp
+
+            <!-- Mini Dashboard KPI Cards -->
+            <div class="grid gap-4 md:grid-cols-3 items-start">
+                <!-- Total Rekap -->
                 <div
-                    class="group relative overflow-hidden rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-xl p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:shadow-slate-200/50 dark:border-neutral-700/60 dark:bg-neutral-800/80 dark:hover:shadow-neutral-900/50">
+                    class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
                     <div
-                        class="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-amber-500/10 blur-2xl transition-all duration-500 group-hover:bg-amber-500/20 dark:bg-amber-500/5 dark:group-hover:bg-amber-500/15">
+                        class="absolute -right-6 -top-6 size-24 rounded-full bg-amber-500/10 blur-2xl transition-all duration-300 group-hover:bg-amber-500/20">
                     </div>
-                    <div class="relative flex items-center justify-between gap-3">
-                        <div>
-                            <p
-                                class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                                Total Rekap</p>
-                            <p class="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-800 dark:text-white">
-                                {{ number_format($data['dashboard']['jumlah_ttpk']) }}</p>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                Total Rekap — Bulan Terakhir
+                            </p>
+                            <p class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                {{ number_format($data['dashboard']['jumlah_ttpk'], 0, ',', '.') }}
+                            </p>
                         </div>
                         <div
-                            class="flex size-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/30 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24"
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/25">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24"
                                 stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 9v4m0 4h.01M10.29 3.86l-8.5 15A2 2 0 0 0 3.5 22h17a2 2 0 0 0 1.71-3.14l-8.5-15a2 2 0 0 0-3.42 0Z" />
+                                    d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
                             </svg>
                         </div>
                     </div>
-                    <p class="relative mt-3 text-[0.75rem] text-slate-500 dark:text-neutral-400">Total rekap data pada bulan
-                        terakhir di database</p>
+                    <div class="relative mt-3 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-neutral-400">
+                        <span class="truncate">Total klaim pada bulan terakhir</span>
+                        <span
+                            class="inline-flex shrink-0 items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70 dark:bg-amber-500/15 dark:text-amber-400 dark:border-0">
+                            {{ $latestMonthLabel }}
+                        </span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500"
+                            style="width: {{ $data['dashboard']['jumlah_ttpk'] > 0 ? '100%' : '0%' }}"></div>
+                    </div>
+                    <div class="relative mt-3 pt-2.5 border-t border-slate-100 dark:border-neutral-700/60 flex items-center justify-between gap-3 text-[0.75rem] text-slate-500 dark:text-neutral-400">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="size-1.5 rounded-full bg-sky-500"></span>
+                            Dealer: <strong class="font-semibold text-slate-700 dark:text-neutral-200">{{ $dealerCount }}</strong> tgl
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                            SO: <strong class="font-semibold text-slate-700 dark:text-neutral-200">{{ $soCount }}</strong> tgl
+                        </span>
+                    </div>
                 </div>
 
+                <!-- TTPK Terakhir Dealer -->
                 <div
-                    class="group relative overflow-hidden rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-xl p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:shadow-slate-200/50 dark:border-neutral-700/60 dark:bg-neutral-800/80 dark:hover:shadow-neutral-900/50">
+                    class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
                     <div
-                        class="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-sky-500/10 blur-2xl transition-all duration-500 group-hover:bg-sky-500/20 dark:bg-sky-500/5 dark:group-hover:bg-sky-500/15">
+                        class="absolute -right-6 -top-6 size-24 rounded-full bg-sky-500/10 blur-2xl transition-all duration-300 group-hover:bg-sky-500/20">
                     </div>
-                    <div class="relative flex items-center justify-between gap-3">
-                        <div>
-                            <p
-                                class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                                TTPK Terakhir Dealer</p>
-                            <p
-                                class="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-white md:text-3xl">
-                                {{ $data['dashboard']['ttpk_terakhir_dealer_date'] }}</p>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                TTPK Terakhir — Dealer
+                            </p>
+                            <p class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                {{ $dealerDateFormatted }}
+                            </p>
                         </div>
                         <div
-                            class="flex size-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-500 text-white shadow-lg shadow-sky-500/30 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24"
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-md shadow-sky-500/25">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24"
                                 stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
+                                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
                             </svg>
                         </div>
                     </div>
-
-                    <p class="relative mt-3 text-[0.75rem] text-slate-500 dark:text-neutral-400">TTPK terakhir yang
-                        di-import untuk kategori Dealer (H23 & H123).</p>
-                    <div class="mt-4">
+                    <div class="relative mt-3 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-neutral-400">
+                        <span class="inline-flex items-center gap-1.5 min-w-0">
+                            <span class="shrink-0">No. TTPK:</span>
+                            <code title="{{ $data['dashboard']['ttpk_terakhir_dealer'] }}"
+                                class="truncate max-w-[170px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px] dark:bg-neutral-700/80 dark:text-neutral-200">{{ $data['dashboard']['ttpk_terakhir_dealer'] }}</code>
+                        </span>
+                        <span
+                            class="inline-flex shrink-0 items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-400 dark:border-0">
+                            Dealer (H23 &amp; H123)
+                        </span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-600 transition-all duration-500"
+                            style="width: {{ $dealerDateFormatted !== '-' ? '100%' : '0%' }}"></div>
+                    </div>
+                    <div class="relative mt-3 pt-2.5 border-t border-slate-100 dark:border-neutral-700/60">
                         <button type="button"
-                            class="hs-collapse-toggle inline-flex items-center gap-x-1 text-[0.75rem] font-semibold text-slate-500 hover:text-sky-600 focus:outline-none dark:text-neutral-400 dark:hover:text-sky-400"
+                            class="hs-collapse-toggle w-full flex items-center justify-between gap-x-2 text-[0.75rem] font-semibold text-slate-600 hover:text-sky-600 focus:outline-none dark:text-neutral-300 dark:hover:text-sky-400 transition-colors"
                             id="collapse-dealer-list" aria-expanded="false" aria-controls="collapse-dealer-list-heading"
                             data-hs-collapse="#collapse-dealer-list-heading">
-                            <span class="hs-collapse-open:hidden">Tampilkan List Tanggal</span>
-                            <span class="hs-collapse-open:block hidden">Sembunyikan List Tanggal</span>
-                            <svg class="hs-collapse-open:rotate-180 shrink-0 size-3.5 transition-transform"
-                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <path d="m6 9 6 6 6-6" />
-                            </svg>
+                            <span>
+                                <span class="hs-collapse-open:hidden">Tampilkan List Tanggal</span>
+                                <span class="hs-collapse-open:inline hidden">Sembunyikan List Tanggal</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-neutral-700 dark:text-neutral-300">
+                                    {{ $dealerCount }} tanggal
+                                </span>
+                                <svg class="hs-collapse-open:rotate-180 shrink-0 size-3.5 transition-transform"
+                                    xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </span>
                         </button>
                         <div id="collapse-dealer-list-heading"
                             class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300"
                             aria-labelledby="collapse-dealer-list">
-                            <div
-                                class="mt-2 max-h-32 overflow-y-auto space-y-2 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-track]:bg-neutral-700 dark:[&::-webkit-scrollbar-thumb]:bg-neutral-500 pr-2">
-                                @foreach ($data['dashboard']['list_ttpk_date_dealer'] as $item)
-                                    <div class="flex items-center justify-between text-[0.75rem]">
-                                        <span class="font-medium text-slate-700 dark:text-neutral-300">Tanggal TTPK</span>
-                                        <span
-                                            class="text-slate-500 dark:text-neutral-500">{{ \Carbon\Carbon::parse($item->ttpk_date)->format('d-m-Y') }}</span>
-                                    </div>
-                                @endforeach
+                            <div class="mt-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 dark:border-neutral-700/60 dark:bg-neutral-900/50">
+                                <div
+                                    class="max-h-36 overflow-y-auto space-y-1.5 pr-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-track]:bg-neutral-800 dark:[&::-webkit-scrollbar-thumb]:bg-neutral-600">
+                                    @forelse ($dealerList as $item)
+                                        <div class="flex items-center justify-between rounded-lg px-2 py-1 text-[0.75rem] hover:bg-white dark:hover:bg-neutral-800/80 transition-colors">
+                                            <span class="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-neutral-300">
+                                                <span class="size-1.5 rounded-full bg-sky-500"></span>
+                                                Tanggal TTPK
+                                            </span>
+                                            <span class="font-mono text-slate-600 dark:text-neutral-400">
+                                                {{ \Carbon\Carbon::parse($item->ttpk_date)->format('d-m-Y') }}
+                                            </span>
+                                        </div>
+                                    @empty
+                                        <p class="py-2 text-center text-[0.75rem] text-slate-400 dark:text-neutral-500">
+                                            Belum ada data tanggal TTPK
+                                        </p>
+                                    @endforelse
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- TTPK Terakhir SO -->
                 <div
-                    class="group relative overflow-hidden rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-xl p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:shadow-slate-200/50 dark:border-neutral-700/60 dark:bg-neutral-800/80 dark:hover:shadow-neutral-900/50">
+                    class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/80 dark:border-neutral-700/60 dark:bg-neutral-800/90 dark:shadow-none">
                     <div
-                        class="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-emerald-500/10 blur-2xl transition-all duration-500 group-hover:bg-emerald-500/20 dark:bg-emerald-500/5 dark:group-hover:bg-emerald-500/15">
+                        class="absolute -right-6 -top-6 size-24 rounded-full bg-emerald-500/10 blur-2xl transition-all duration-300 group-hover:bg-emerald-500/20">
                     </div>
-                    <div class="relative flex items-center justify-between gap-3">
-                        <div>
-                            <p
-                                class="text-[0.7rem] font-bold uppercase tracking-widest text-slate-500 dark:text-neutral-400">
-                                TTPK Terakhir SO</p>
-                            <p
-                                class="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-white md:text-3xl">
-                                {{ $data['dashboard']['ttpk_terakhir_so_date'] }}</p>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                                TTPK Terakhir — SO
+                            </p>
+                            <p class="mt-2 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                {{ $soDateFormatted }}
+                            </p>
                         </div>
                         <div
-                            class="flex size-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-lg shadow-emerald-500/30 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24"
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-md shadow-emerald-500/25">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24"
                                 stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 8v4l3 3m6 1.5a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                    d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                             </svg>
                         </div>
                     </div>
-
-                    <p class="relative mt-3 text-[0.75rem] text-slate-500 dark:text-neutral-400">TTPK terakhir yang
-                        di-import untuk kategori SO (Selain H23 & H123).</p>
-                    <div class="mt-4">
+                    <div class="relative mt-3 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-neutral-400">
+                        <span class="inline-flex items-center gap-1.5 min-w-0">
+                            <span class="shrink-0">No. TTPK:</span>
+                            <code title="{{ $data['dashboard']['ttpk_terakhir_so'] }}"
+                                class="truncate max-w-[170px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px] dark:bg-neutral-700/80 dark:text-neutral-200">{{ $data['dashboard']['ttpk_terakhir_so'] }}</code>
+                        </span>
+                        <span
+                            class="inline-flex shrink-0 items-center py-0.5 px-2 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-0">
+                            SO (Non-Dealer)
+                        </span>
+                    </div>
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-700">
+                        <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500"
+                            style="width: {{ $soDateFormatted !== '-' ? '100%' : '0%' }}"></div>
+                    </div>
+                    <div class="relative mt-3 pt-2.5 border-t border-slate-100 dark:border-neutral-700/60">
                         <button type="button"
-                            class="hs-collapse-toggle inline-flex items-center gap-x-1 text-[0.75rem] font-semibold text-slate-500 hover:text-emerald-600 focus:outline-none dark:text-neutral-400 dark:hover:text-emerald-400"
+                            class="hs-collapse-toggle w-full flex items-center justify-between gap-x-2 text-[0.75rem] font-semibold text-slate-600 hover:text-emerald-600 focus:outline-none dark:text-neutral-300 dark:hover:text-emerald-400 transition-colors"
                             id="collapse-so-list" aria-expanded="false" aria-controls="collapse-so-list-heading"
                             data-hs-collapse="#collapse-so-list-heading">
-                            <span class="hs-collapse-open:hidden">Tampilkan List Tanggal</span>
-                            <span class="hs-collapse-open:block hidden">Sembunyikan List Tanggal</span>
-                            <svg class="hs-collapse-open:rotate-180 shrink-0 size-3.5 transition-transform"
-                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <path d="m6 9 6 6 6-6" />
-                            </svg>
+                            <span>
+                                <span class="hs-collapse-open:hidden">Tampilkan List Tanggal</span>
+                                <span class="hs-collapse-open:inline hidden">Sembunyikan List Tanggal</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-neutral-700 dark:text-neutral-300">
+                                    {{ $soCount }} tanggal
+                                </span>
+                                <svg class="hs-collapse-open:rotate-180 shrink-0 size-3.5 transition-transform"
+                                    xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </span>
                         </button>
                         <div id="collapse-so-list-heading"
                             class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300"
                             aria-labelledby="collapse-so-list">
-                            <div
-                                class="mt-2 max-h-32 overflow-y-auto space-y-2 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-track]:bg-neutral-700 dark:[&::-webkit-scrollbar-thumb]:bg-neutral-500 pr-2">
-                                @foreach ($data['dashboard']['list_ttpk_date_so'] as $item)
-                                    <div class="flex items-center justify-between text-[0.75rem]">
-                                        <span class="font-medium text-slate-700 dark:text-neutral-300">Tanggal TTPK</span>
-                                        <span
-                                            class="text-slate-500 dark:text-neutral-500">{{ \Carbon\Carbon::parse($item->ttpk_date)->format('d-m-Y') }}</span>
-                                    </div>
-                                @endforeach
+                            <div class="mt-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 dark:border-neutral-700/60 dark:bg-neutral-900/50">
+                                <div
+                                    class="max-h-36 overflow-y-auto space-y-1.5 pr-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-track]:bg-neutral-800 dark:[&::-webkit-scrollbar-thumb]:bg-neutral-600">
+                                    @forelse ($soList as $item)
+                                        <div class="flex items-center justify-between rounded-lg px-2 py-1 text-[0.75rem] hover:bg-white dark:hover:bg-neutral-800/80 transition-colors">
+                                            <span class="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-neutral-300">
+                                                <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                                                Tanggal TTPK
+                                            </span>
+                                            <span class="font-mono text-slate-600 dark:text-neutral-400">
+                                                {{ \Carbon\Carbon::parse($item->ttpk_date)->format('d-m-Y') }}
+                                            </span>
+                                        </div>
+                                    @empty
+                                        <p class="py-2 text-center text-[0.75rem] text-slate-400 dark:text-neutral-500">
+                                            Belum ada data tanggal TTPK
+                                        </p>
+                                    @endforelse
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -172,9 +305,9 @@
 
             <!-- Table in Card -->
             <div
-                class="flex flex-col bg-white border border-gray-200 shadow-xs rounded-xl dark:bg-neutral-800 dark:border-neutral-700">
+                class="flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/60 dark:bg-neutral-800/90 dark:border-neutral-700/60 dark:shadow-none">
                 <!-- Header -->
-                <div class="border-b border-gray-200 dark:border-neutral-700">
+                <div class="border-b border-slate-200/80 dark:border-neutral-700/60">
                     <!-- Page Header -->
                     <div class="py-3 px-5 flex flex-wrap justify-between items-center gap-y-2 gap-x-5">
                         <!-- Input -->
