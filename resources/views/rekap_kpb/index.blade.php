@@ -194,7 +194,10 @@
                                 <div
                                     class="max-h-36 overflow-y-auto space-y-1.5 pr-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-track]:bg-neutral-800 dark:[&::-webkit-scrollbar-thumb]:bg-neutral-600">
                                     @forelse ($dealerList as $item)
-                                        <div class="flex items-center justify-between rounded-lg px-2 py-1 text-[0.75rem] hover:bg-white dark:hover:bg-neutral-800/80 transition-colors">
+                                        <button type="button"
+                                            class="quick-ttpk-date-btn w-full cursor-pointer flex items-center justify-between rounded-lg px-2 py-1 text-[0.75rem] hover:bg-white hover:text-sky-700 dark:hover:bg-neutral-800/80 dark:hover:text-sky-300 transition-colors"
+                                            data-date="{{ \Carbon\Carbon::parse($item->ttpk_date)->format('Y-m-d') }}"
+                                            title="Klik untuk filter tabel ke tanggal TTPK ini">
                                             <span class="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-neutral-300">
                                                 <span class="size-1.5 rounded-full bg-sky-500"></span>
                                                 Tanggal TTPK
@@ -202,7 +205,7 @@
                                             <span class="font-mono text-slate-600 dark:text-neutral-400">
                                                 {{ \Carbon\Carbon::parse($item->ttpk_date)->format('d-m-Y') }}
                                             </span>
-                                        </div>
+                                        </button>
                                     @empty
                                         <p class="py-2 text-center text-[0.75rem] text-slate-400 dark:text-neutral-500">
                                             Belum ada data tanggal TTPK
@@ -281,7 +284,10 @@
                                 <div
                                     class="max-h-36 overflow-y-auto space-y-1.5 pr-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-track]:bg-neutral-800 dark:[&::-webkit-scrollbar-thumb]:bg-neutral-600">
                                     @forelse ($soList as $item)
-                                        <div class="flex items-center justify-between rounded-lg px-2 py-1 text-[0.75rem] hover:bg-white dark:hover:bg-neutral-800/80 transition-colors">
+                                        <button type="button"
+                                            class="quick-ttpk-date-btn w-full cursor-pointer flex items-center justify-between rounded-lg px-2 py-1 text-[0.75rem] hover:bg-white hover:text-emerald-700 dark:hover:bg-neutral-800/80 dark:hover:text-emerald-300 transition-colors"
+                                            data-date="{{ \Carbon\Carbon::parse($item->ttpk_date)->format('Y-m-d') }}"
+                                            title="Klik untuk filter tabel ke tanggal TTPK ini">
                                             <span class="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-neutral-300">
                                                 <span class="size-1.5 rounded-full bg-emerald-500"></span>
                                                 Tanggal TTPK
@@ -289,7 +295,7 @@
                                             <span class="font-mono text-slate-600 dark:text-neutral-400">
                                                 {{ \Carbon\Carbon::parse($item->ttpk_date)->format('d-m-Y') }}
                                             </span>
-                                        </div>
+                                        </button>
                                     @empty
                                         <p class="py-2 text-center text-[0.75rem] text-slate-400 dark:text-neutral-500">
                                             Belum ada data tanggal TTPK
@@ -690,6 +696,98 @@
                                     <!-- End Dropdown Menu -->
                                 </div>
                                 <!-- End Dropdown Jenis Dealer -->
+
+                                <!-- Dropdown Tanggal TTPK -->
+                                <div class="hs-dropdown [--auto-close:inside] inline-block">
+                                    <button id="dd-filter-ttpk-date" type="button"
+                                        class="hs-dropdown-toggle py-1 px-3 flex items-center gap-x-1.5 border border-gray-200 text-sm text-start text-gray-800 rounded-full hover:bg-gray-100 disabled:opacity-50 disabled:pointer-events-none focus:outline-hidden focus:bg-gray-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800"
+                                        aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown Tanggal TTPK">
+                                        <svg class="shrink-0 size-3.5 text-teal-600 dark:text-teal-400" xmlns="http://www.w3.org/2000/svg"
+                                            fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                                        </svg>
+                                        <span id="label-ttpk-date">Tanggal TTPK</span>
+                                        <span id="indicator-ttpk_date" class="hidden relative flex h-2 w-2 ms-1">
+                                            <span
+                                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                                            <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-600"></span>
+                                        </span>
+                                        <svg class="shrink-0 size-3.5" xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="m6 9 6 6 6-6" />
+                                        </svg>
+                                    </button>
+
+                                    <div class="hs-dropdown-menu transition-[opacity,margin] duration-[0.1ms] md:duration-[150ms] hs-dropdown-open:opacity-100 opacity-0 hidden z-30 w-72 sm:w-80 bg-white border border-slate-100 rounded-xl shadow-xl before:absolute before:-top-4 before:start-0 before:w-full before:h-5 dark:bg-neutral-900 dark:border-neutral-800"
+                                        role="menu" aria-orientation="vertical" aria-labelledby="dd-filter-ttpk-date">
+                                        <div class="p-4 space-y-3">
+                                            <div class="grid grid-cols-1 gap-2.5">
+                                                <div>
+                                                    <label for="filter-ttpk-date-from"
+                                                        class="block mb-1 text-xs font-medium text-slate-600 dark:text-neutral-300">
+                                                        Dari Tanggal
+                                                    </label>
+                                                    <input type="date" id="filter-ttpk-date-from" name="ttpk_date_from"
+                                                        class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-500">
+                                                </div>
+                                                <div>
+                                                    <label for="filter-ttpk-date-to"
+                                                        class="block mb-1 text-xs font-medium text-slate-600 dark:text-neutral-300">
+                                                        Sampai Tanggal
+                                                    </label>
+                                                    <input type="date" id="filter-ttpk-date-to" name="ttpk_date_to"
+                                                        class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-500">
+                                                </div>
+                                            </div>
+
+                                            <div class="pt-1">
+                                                <p class="text-[11px] font-medium text-slate-400 dark:text-neutral-500 mb-1.5">
+                                                    Preset Cepat
+                                                </p>
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    <button type="button" data-ttpk-preset="today"
+                                                        class="ttpk-preset-btn cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-teal-500/15 dark:hover:text-teal-300 transition-colors">
+                                                        Hari Ini
+                                                    </button>
+                                                    <button type="button" data-ttpk-preset="last7"
+                                                        class="ttpk-preset-btn cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-teal-500/15 dark:hover:text-teal-300 transition-colors">
+                                                        7 Hari
+                                                    </button>
+                                                    <button type="button" data-ttpk-preset="last30"
+                                                        class="ttpk-preset-btn cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-teal-500/15 dark:hover:text-teal-300 transition-colors">
+                                                        30 Hari
+                                                    </button>
+                                                    <button type="button" data-ttpk-preset="thisMonth"
+                                                        class="ttpk-preset-btn cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-teal-500/15 dark:hover:text-teal-300 transition-colors">
+                                                        Bulan Ini
+                                                    </button>
+                                                    <button type="button" data-ttpk-preset="thisYear"
+                                                        class="ttpk-preset-btn cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-teal-500/15 dark:hover:text-teal-300 transition-colors">
+                                                        Tahun Ini
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <p class="text-[11px] text-slate-400 dark:text-neutral-500 leading-snug">
+                                                Isi tanggal yang sama pada keduanya untuk filter 1 tanggal persis.
+                                            </p>
+
+                                            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-neutral-800">
+                                                <button type="button" id="reset-ttpk-date-btn"
+                                                    class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 transition-colors">
+                                                    Reset
+                                                </button>
+                                                <button type="button" id="apply-ttpk-date-btn"
+                                                    class="cursor-pointer rounded-lg bg-teal-600 px-3 py-1 text-xs font-semibold text-white hover:bg-teal-700 focus:outline-hidden focus:ring-2 focus:ring-teal-500/30 transition-colors">
+                                                    Terapkan
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Dropdown Tanggal TTPK -->
                             </div>
                             <!-- End Filter Bar -->
                         </div>
@@ -806,6 +904,54 @@
                     }
                 });
 
+                const ttpkDateFromInput = document.getElementById('filter-ttpk-date-from');
+                const ttpkDateToInput = document.getElementById('filter-ttpk-date-to');
+                const ttpkDateLabelEl = document.getElementById('label-ttpk-date');
+                const ttpkDateIndicatorEl = document.getElementById('indicator-ttpk_date');
+
+                const monthShortNames = [
+                    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+                    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+                ];
+
+                function formatShortIndoDate(isoDate) {
+                    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || '');
+                    if (!match) return isoDate || '';
+                    const mIdx = parseInt(match[2], 10) - 1;
+                    return `${match[3]} ${monthShortNames[mIdx] || match[2]} ${match[1]}`;
+                }
+
+                function updateTtpkDateUi() {
+                    const from = ttpkDateFromInput ? ttpkDateFromInput.value : '';
+                    const to = ttpkDateToInput ? ttpkDateToInput.value : '';
+                    const active = Boolean(from || to);
+
+                    if (ttpkDateIndicatorEl) {
+                        ttpkDateIndicatorEl.classList.toggle('hidden', !active);
+                    }
+                    if (!ttpkDateLabelEl) return;
+
+                    if (from && to && from === to) {
+                        ttpkDateLabelEl.textContent = `TTPK: ${formatShortIndoDate(from)}`;
+                    } else if (from && to) {
+                        ttpkDateLabelEl.textContent = `TTPK: ${formatShortIndoDate(from)} – ${formatShortIndoDate(to)}`;
+                    } else if (from) {
+                        ttpkDateLabelEl.textContent = `TTPK: ≥ ${formatShortIndoDate(from)}`;
+                    } else if (to) {
+                        ttpkDateLabelEl.textContent = `TTPK: ≤ ${formatShortIndoDate(to)}`;
+                    } else {
+                        ttpkDateLabelEl.textContent = 'Tanggal TTPK';
+                    }
+                }
+
+                // Pre-fill tanggal TTPK dari query parameter jika ada
+                const initTtpkExact = urlParams.get('ttpk_date') || '';
+                const initTtpkFrom = urlParams.get('ttpk_date_from') || initTtpkExact;
+                const initTtpkTo = urlParams.get('ttpk_date_to') || initTtpkExact;
+                if (ttpkDateFromInput && initTtpkFrom) ttpkDateFromInput.value = initTtpkFrom;
+                if (ttpkDateToInput && initTtpkTo) ttpkDateToInput.value = initTtpkTo;
+                updateTtpkDateUi();
+
                 const monthNames = [
                     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
@@ -870,6 +1016,13 @@
                                 'input[name="bulan"]:checked')).map(cb => cb.value);
                             d.jenis_dealer = Array.from(document.querySelectorAll(
                                 'input[name="jenis_dealer"]:checked')).map(cb => cb.value);
+
+                            if (ttpkDateFromInput && ttpkDateFromInput.value) {
+                                d.ttpk_date_from = ttpkDateFromInput.value;
+                            }
+                            if (ttpkDateToInput && ttpkDateToInput.value) {
+                                d.ttpk_date_to = ttpkDateToInput.value;
+                            }
 
                             if (drilldownFilters.ahass_code) d.ahass_code = drilldownFilters.ahass_code;
                             if (drilldownFilters.ttpk_year) {
@@ -1105,6 +1258,78 @@
                         });
                     });
 
+                // Filter Tanggal TTPK
+                function toIsoLocal(dateObj) {
+                    const y = dateObj.getFullYear();
+                    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                    const d = String(dateObj.getDate()).padStart(2, '0');
+                    return `${y}-${m}-${d}`;
+                }
+
+                function applyTtpkDateFilter(fromVal = null, toVal = null) {
+                    if (fromVal !== null && ttpkDateFromInput) ttpkDateFromInput.value = fromVal;
+                    if (toVal !== null && ttpkDateToInput) ttpkDateToInput.value = toVal;
+                    updateTtpkDateUi();
+                    table1.draw();
+                }
+
+                if (ttpkDateFromInput) {
+                    ttpkDateFromInput.addEventListener('change', () => applyTtpkDateFilter());
+                }
+                if (ttpkDateToInput) {
+                    ttpkDateToInput.addEventListener('change', () => applyTtpkDateFilter());
+                }
+
+                const applyTtpkBtn = document.getElementById('apply-ttpk-date-btn');
+                if (applyTtpkBtn) {
+                    applyTtpkBtn.addEventListener('click', () => applyTtpkDateFilter());
+                }
+
+                const resetTtpkBtn = document.getElementById('reset-ttpk-date-btn');
+                if (resetTtpkBtn) {
+                    resetTtpkBtn.addEventListener('click', () => applyTtpkDateFilter('', ''));
+                }
+
+                document.querySelectorAll('.ttpk-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const preset = btn.dataset.ttpkPreset;
+                        const now = new Date();
+                        const today = toIsoLocal(now);
+
+                        if (preset === 'today') {
+                            applyTtpkDateFilter(today, today);
+                        } else if (preset === 'last7') {
+                            const start = new Date(now);
+                            start.setDate(start.getDate() - 6);
+                            applyTtpkDateFilter(toIsoLocal(start), today);
+                        } else if (preset === 'last30') {
+                            const start = new Date(now);
+                            start.setDate(start.getDate() - 29);
+                            applyTtpkDateFilter(toIsoLocal(start), today);
+                        } else if (preset === 'thisMonth') {
+                            const start = new Date(now.getFullYear(), now.getMonth(), 1);
+                            const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                            applyTtpkDateFilter(toIsoLocal(start), toIsoLocal(end));
+                        } else if (preset === 'thisYear') {
+                            const start = new Date(now.getFullYear(), 0, 1);
+                            const end = new Date(now.getFullYear(), 11, 31);
+                            applyTtpkDateFilter(toIsoLocal(start), toIsoLocal(end));
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.quick-ttpk-date-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const d = btn.dataset.date;
+                        if (!d) return;
+                        applyTtpkDateFilter(d, d);
+                        const tableEl = document.getElementById('table1');
+                        if (tableEl) {
+                            tableEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                });
+
                 function resetAllFilters() {
                     // Uncheck semua checkbox
                     document.querySelectorAll(
@@ -1119,6 +1344,10 @@
                             const el = document.getElementById(`indicator-${field}`);
                             if (el) el.classList.add('hidden');
                         });
+
+                    if (ttpkDateFromInput) ttpkDateFromInput.value = '';
+                    if (ttpkDateToInput) ttpkDateToInput.value = '';
+                    updateTtpkDateUi();
 
                     drilldownFilters = {
                         ahass_code: '',

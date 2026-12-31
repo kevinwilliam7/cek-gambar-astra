@@ -316,6 +316,27 @@ class RekapKpbController extends Controller
                     ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
                     ->where('rekap_kpbs.ttpk_date', '<', $endDate);
             }
+            if ($request->filled('ttpk_date')) {
+                $exactDate = trim((string) $request->input('ttpk_date'));
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $exactDate)) {
+                    $q->whereNotNull('rekap_kpbs.ttpk_date')
+                        ->where('rekap_kpbs.ttpk_date', '=', $exactDate);
+                }
+            }
+            if ($request->filled('ttpk_date_from')) {
+                $fromDate = trim((string) $request->input('ttpk_date_from'));
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromDate)) {
+                    $q->whereNotNull('rekap_kpbs.ttpk_date')
+                        ->where('rekap_kpbs.ttpk_date', '>=', $fromDate);
+                }
+            }
+            if ($request->filled('ttpk_date_to')) {
+                $toDate = trim((string) $request->input('ttpk_date_to'));
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $toDate)) {
+                    $q->whereNotNull('rekap_kpbs.ttpk_date')
+                        ->where('rekap_kpbs.ttpk_date', '<=', $toDate);
+                }
+            }
             if ($request->filled('jenis_kpb')) {
                 $jk = strtolower(trim((string) $request->input('jenis_kpb')));
                 if ($jk === 'fisik') {
