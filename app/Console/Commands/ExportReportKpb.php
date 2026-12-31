@@ -26,14 +26,14 @@ class ExportReportKpb extends Command
     {
         $totalStart = microtime(true);
         $month_file = $this->argument('month');
-        $year_file  = $this->argument('year');
+        $year_file = $this->argument('year');
         $jenis_file = $this->argument('jenis');
 
         $month_name = \Carbon\Carbon::createFromDate($year_file, $month_file, 1)->translatedFormat('F');
         $next_month_name = \Carbon\Carbon::createFromDate($year_file, $month_file, 1)->addMonth()->translatedFormat('F');
 
         // 2 storage path: fisik & digital
-        $folderPathFisik   = storage_path("assets/list_kpb/{$jenis_file}/kpb_{$jenis_file}_{$month_file}_{$year_file}/fisik");
+        $folderPathFisik = storage_path("assets/list_kpb/{$jenis_file}/kpb_{$jenis_file}_{$month_file}_{$year_file}/fisik");
         $folderPathDigital = storage_path("assets/list_kpb/{$jenis_file}/kpb_{$jenis_file}_{$month_file}_{$year_file}/digital");
 
         // Cache KPB Kriteria dulu biar gak bolak-balik query
@@ -41,10 +41,10 @@ class ExportReportKpb extends Command
         // Cache Ahass juga biar gak bolak-balik query
         $ahassCache = Ahass::all()->keyBy(fn($item) => $item->kode_ahass);
         $ahassListCache = Ahass::select('kode_ahass', 'nama_ahass')
-            ->where(function ($q) use($jenis_file) {
-                if($jenis_file === 'so') {
+            ->where(function ($q) use ($jenis_file) {
+                if ($jenis_file === 'so') {
                     $q->where('jenis_dealer', '!=', 'H23')->where('jenis_dealer', '!=', 'H123');
-                } else if($jenis_file === 'dealer') {
+                } else if ($jenis_file === 'dealer') {
                     $q->where('jenis_dealer', 'H23')->orWhere('jenis_dealer', 'H123');
                 } else {
                     $q->whereNotNull('jenis_dealer');
@@ -54,9 +54,9 @@ class ExportReportKpb extends Command
             ->get();
 
         // Baca file masing-masing folder
-        $rowsFisikApproved   = $this->readFolder($folderPathFisik, "Fisik", "Approved", $kpbCache, $ahassCache);
+        $rowsFisikApproved = $this->readFolder($folderPathFisik, "Fisik", "Approved", $kpbCache, $ahassCache);
         $rowsDigitalApproved = $this->readFolder($folderPathDigital, "Digital", "Approved", $kpbCache, $ahassCache);
-        $rowsFisikRejected   = $this->readFolder($folderPathFisik, "Fisik", "Rejected", $kpbCache, $ahassCache);
+        $rowsFisikRejected = $this->readFolder($folderPathFisik, "Fisik", "Rejected", $kpbCache, $ahassCache);
         $rowsDigitalRejected = $this->readFolder($folderPathDigital, "Digital", "Rejected", $kpbCache, $ahassCache);
 
         // --- Export Excel baru ---
@@ -162,7 +162,7 @@ class ExportReportKpb extends Command
             $rowsDigitalRejected,
             $ahassListCache
         );
-        $lastRowDataKlaim       = count($dataKlaim) + 3;           // +2 header + 1 grand total
+        $lastRowDataKlaim = count($dataKlaim) + 3;           // +2 header + 1 grand total
         $dataKlaimForExcel = array_map('array_values', $dataKlaim);
         $grandTotal = [
             'no' => '',
@@ -170,8 +170,8 @@ class ExportReportKpb extends Command
             'kode_ahass' => '',
 
             // Ganti value dengan rumus Excel
-            'jumlah_fisik'  => '=SUM(D3:D' . $lastRowDataKlaim . ')',
-            'amount_fisik'  => '=SUM(E3:E' . $lastRowDataKlaim . ')',
+            'jumlah_fisik' => '=SUM(D3:D' . $lastRowDataKlaim . ')',
+            'amount_fisik' => '=SUM(E3:E' . $lastRowDataKlaim . ')',
 
             'jumlah_digital' => '=SUM(F3:F' . $lastRowDataKlaim . ')',
             'amount_digital' => '=SUM(G3:G' . $lastRowDataKlaim . ')',
@@ -183,8 +183,8 @@ class ExportReportKpb extends Command
             'digital_reject' => '=SUM(K3:K' . $lastRowDataKlaim . ')',
             'amount_digital_reject' => '=SUM(L3:L' . $lastRowDataKlaim . ')',
 
-            'jumlah_fisik_total'  => '=SUM(M3:M' . $lastRowDataKlaim . ')',
-            'amount_fisik_total'  => '=SUM(N3:N' . $lastRowDataKlaim . ')',
+            'jumlah_fisik_total' => '=SUM(M3:M' . $lastRowDataKlaim . ')',
+            'amount_fisik_total' => '=SUM(N3:N' . $lastRowDataKlaim . ')',
             'jumlah_digital_total' => '=SUM(O3:O' . $lastRowDataKlaim . ')',
             'amount_digital_total' => '=SUM(P3:P' . $lastRowDataKlaim . ')',
         ];
@@ -194,9 +194,9 @@ class ExportReportKpb extends Command
         $sheetDataKlaim->fromArray($dataKlaimForExcel, null, 'A3', true);
 
         // Hitung baris terakhir (jumlah data + header)
-        $lastRowFisikApproved   = count($rowsFisikApproved) + 1;   // +1 header
+        $lastRowFisikApproved = count($rowsFisikApproved) + 1;   // +1 header
         $lastRowDigitalApproved = count($rowsDigitalApproved) + 1; // +1 header
-        $lastRowFisikRejected   = count($rowsFisikRejected) + 1;   // +1 header
+        $lastRowFisikRejected = count($rowsFisikRejected) + 1;   // +1 header
         $lastRowDigitalRejected = count($rowsDigitalRejected) + 1; // +1 header
         $styleArray = [
             'borders' => [
@@ -207,7 +207,7 @@ class ExportReportKpb extends Command
             ],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
-                'vertical'   => Alignment::VERTICAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
             ],
         ];
 
@@ -260,7 +260,7 @@ class ExportReportKpb extends Command
         $writer = new XlsxWriter($export);
         $writer->save($exportPath);
 
-        $this->info('Total Time taken: '.(microtime(true) - $totalStart)." sec");
+        $this->info('Total Time taken: ' . (microtime(true) - $totalStart) . " sec");
         $this->info("Export selesai! File disimpan di: {$exportPath}");
         return Command::SUCCESS;
     }
@@ -300,14 +300,17 @@ class ExportReportKpb extends Command
                 $colMap = [];
                 foreach ($header as $idx => $colName) {
                     $colName = strtolower(trim($colName));
-                    if (in_array($colName, ['no engine', 'service ke-', 'tgl beli', 'bulan beli', 'tahun beli', 'tgl service', 'km', 'ket', 'keterangan', 'nomor skpb', 'nomor surat', 'surat', 'no surat'])) {
+                    if (in_array($colName, ['no engine', 'service ke-', 'tgl beli', 'bulan beli', 'tahun beli', 'tgl service', 'km', 'ket', 'keterangan', 'nomor skpb', 'no skpb', 'nomor surat', 'surat', 'no surat'])) {
                         $colMap[$colName] = $idx;
                     }
                 }
 
+                $suratCol = $colMap['nomor skpb'] ?? $colMap['no skpb'] ?? $colMap['nomor surat'] ?? $colMap['surat'] ?? $colMap['no surat'] ?? null;
+
                 if (isset($colMap['ket']) || isset($colMap['keterangan'])) {
                     foreach ($sheet2 as $i => $row) {
-                        if ($i === 0) continue;
+                        if ($i === 0)
+                            continue;
 
                         // $ket = $row[$colMap['ket']] ?? null;
                         $ketCol = $colMap['ket'] ?? $colMap['keterangan'] ?? null;
@@ -320,23 +323,24 @@ class ExportReportKpb extends Command
                             $key = substr($kode_mesin, 0, 5) . '|' . ('KPB ' . ($row[$colMap['service ke-']] ?? null));
                             $kriteria_kpb = $kpbCache->get($key);
                             $material = $kriteria_kpb?->material ?? 0;
-                            $jasa     = $kriteria_kpb?->jasa ?? 0;
+                            $jasa = $kriteria_kpb?->jasa ?? 0;
                             $pokok = $material + $jasa;
+                            $kodeAhass = isset($nomorSuratClean) ? substr($nomorSuratClean, 0, 5) : ($suratCol !== null ? substr($row[$suratCol], 0, 5) : 'Unknown');
                             $rowsData[] = [
                                 'No.' => $penomoranExcel += 1,
-                                'nama_ahass'   => isset($nomorSuratClean) ? $ahassCache->get(substr($nomorSuratClean, 0, 5))->nama_ahass ?? 'Unknown' : (isset($colMap['nomor skpb']) ? $ahassCache->get(substr($row[$colMap['nomor skpb']], 0, 5))->nama_ahass ?? 'Unknown' : (isset($colMap['nomor surat']) ? $ahassCache->get(substr($row[$colMap['nomor surat']], 0, 5))->nama_ahass ?? 'Unknown' : (isset($colMap['surat']) ? $ahassCache->get(substr($row[$colMap['surat']], 0, 5))->nama_ahass ?? 'Unknown' : (isset($colMap['no surat']) ? $ahassCache->get(substr($row[$colMap['no surat']], 0, 5))->nama_ahass ?? 'Unknown' : 'Unknown')))),
-                                'nomor_surat'  => isset($colMap['nomor skpb']) ? $row[$colMap['nomor skpb']] : (isset($colMap['nomor surat']) ? $row[$colMap['nomor surat']] : (isset($colMap['surat']) ? $row[$colMap['surat']] : (isset($colMap['no surat']) ? $row[$colMap['no surat']] : $nomorSuratClean ?? throw new \Exception("Nomor surat tidak ditemukan di file {$file->getFilename()}")))),
-                                'kode_ahass'   => isset($nomorSuratClean) ? substr($nomorSuratClean, 0, 5) : (isset($colMap['nomor skpb']) ? substr($row[$colMap['nomor skpb']], 0, 5) : (isset($colMap['nomor surat']) ? substr($row[$colMap['nomor surat']], 0, 5) : (isset($colMap['surat']) ? substr($row[$colMap['surat']], 0, 5) : (isset($colMap['no surat']) ? substr($row[$colMap['no surat']], 0, 5) : 'Unknown')))),
-                                'engine'       => $row[$colMap['no engine']] ?? null,
-                                'kode_nosin'   => $kode_mesin . '-' . $kode_service,
-                                'material'     => $material,
-                                'jasa'         => $jasa,
-                                'pokok'        => $pokok,
-                                'service_ke'   => $row[$colMap['service ke-']] ?? null,
-                                'tgl_beli'     => ($row[$colMap['tgl beli']] ?? null) . '/' . (isset($colMap['bulan beli']) ? $row[$colMap['bulan beli']] : null) . '/' . (isset($colMap['tahun beli']) ? $row[$colMap['tahun beli']] : null),
-                                'tgl_service'  => $row[$colMap['tgl service']] ?? null,
-                                'km'           => $row[$colMap['km']] ?? null,
-                                'ket'          => str_contains(strtolower($ket), 'revisi') ? 'Revisi' : $ket,
+                                'nama_ahass' => $kodeAhass !== 'Unknown' ? ($ahassCache->get($kodeAhass)?->nama_ahass ?? 'Unknown') : 'Unknown',
+                                'nomor_surat' => $suratCol !== null ? $row[$suratCol] : ($nomorSuratClean ?? throw new \Exception("Nomor surat tidak ditemukan di file {$file->getFilename()}")),
+                                'kode_ahass' => $kodeAhass,
+                                'engine' => $row[$colMap['no engine']] ?? null,
+                                'kode_nosin' => $kode_mesin . '-' . $kode_service,
+                                'material' => $material,
+                                'jasa' => $jasa,
+                                'pokok' => $pokok,
+                                'service_ke' => $row[$colMap['service ke-']] ?? null,
+                                'tgl_beli' => ($row[$colMap['tgl beli']] ?? null) . '/' . (isset($colMap['bulan beli']) ? $row[$colMap['bulan beli']] : null) . '/' . (isset($colMap['tahun beli']) ? $row[$colMap['tahun beli']] : null),
+                                'tgl_service' => $row[$colMap['tgl service']] ?? null,
+                                'km' => $row[$colMap['km']] ?? null,
+                                'ket' => str_contains(strtolower($ket), 'revisi') ? 'Revisi' : $ket,
                             ];
                         }
                         // Untuk Rejected Fisik & Digital
@@ -347,23 +351,24 @@ class ExportReportKpb extends Command
                             $key = substr($kode_mesin, 0, 5) . '|' . ('KPB ' . ($row[$colMap['service ke-']] ?? null));
                             $kriteria_kpb = $kpbCache->get($key);
                             $material = $kriteria_kpb?->material ?? 0;
-                            $jasa     = $kriteria_kpb?->jasa ?? 0;
+                            $jasa = $kriteria_kpb?->jasa ?? 0;
                             $pokok = $material + $jasa;
+                            $kodeAhass = isset($nomorSuratClean) ? substr($nomorSuratClean, 0, 5) : ($suratCol !== null ? substr($row[$suratCol], 0, 5) : 'Unknown');
                             $rowsData[] = [
                                 'No.' => $penomoranExcel += 1,
-                                'nama_ahass'   => isset($nomorSuratClean) ? $ahassCache->get(substr($nomorSuratClean, 0, 5))->nama_ahass ?? 'Unknown' : (isset($colMap['nomor skpb']) ? $ahassCache->get(substr($row[$colMap['nomor skpb']], 0, 5))->nama_ahass ?? 'Unknown' : (isset($colMap['nomor surat']) ? $ahassCache->get(substr($row[$colMap['nomor surat']], 0, 5))->nama_ahass ?? 'Unknown' : (isset($colMap['surat']) ? $ahassCache->get(substr($row[$colMap['surat']], 0, 5))->nama_ahass ?? 'Unknown' : (isset($colMap['no surat']) ? $ahassCache->get(substr($row[$colMap['no surat']], 0, 5))->nama_ahass ?? 'Unknown' : 'Unknown')))),
-                                'nomor_surat'  => isset($colMap['nomor skpb']) ? $row[$colMap['nomor skpb']] : (isset($colMap['nomor surat']) ? $row[$colMap['nomor surat']] : (isset($colMap['surat']) ? $row[$colMap['surat']] : (isset($colMap['no surat']) ? $row[$colMap['no surat']] : $nomorSuratClean ?? throw new \Exception("Nomor surat tidak ditemukan di file {$file->getFilename()}")))),
-                                'kode_ahass'   => isset($nomorSuratClean) ? substr($nomorSuratClean, 0, 5) : (isset($colMap['nomor skpb']) ? substr($row[$colMap['nomor skpb']], 0, 5) : (isset($colMap['nomor surat']) ? substr($row[$colMap['nomor surat']], 0, 5) : (isset($colMap['surat']) ? substr($row[$colMap['surat']], 0, 5) : (isset($colMap['no surat']) ? substr($row[$colMap['no surat']], 0, 5) : 'Unknown')))),
-                                'engine'       => $row[$colMap['no engine']] ?? null,
-                                'kode_nosin'   => $kode_mesin . '-' . $kode_service,
-                                'material'     => $material,
-                                'jasa'         => $jasa,
-                                'pokok'        => $pokok,
-                                'service_ke'   => $row[$colMap['service ke-']] ?? null,
-                                'tgl_beli'     => ($row[$colMap['tgl beli']] ?? null) . '' . (isset($colMap['bulan beli']) ? ('/'.$row[$colMap['bulan beli']]) : null) . '' . (isset($colMap['tahun beli']) ? ('/'.$row[$colMap['tahun beli']]) : null),
-                                'tgl_service'  => $row[$colMap['tgl service']] ?? null,
-                                'km'           => $row[$colMap['km']] ?? null,
-                                'ket'          => $ket,
+                                'nama_ahass' => $kodeAhass !== 'Unknown' ? ($ahassCache->get($kodeAhass)?->nama_ahass ?? 'Unknown') : 'Unknown',
+                                'nomor_surat' => $suratCol !== null ? $row[$suratCol] : ($nomorSuratClean ?? throw new \Exception("Nomor surat tidak ditemukan di file {$file->getFilename()}")),
+                                'kode_ahass' => $kodeAhass,
+                                'engine' => $row[$colMap['no engine']] ?? null,
+                                'kode_nosin' => $kode_mesin . '-' . $kode_service,
+                                'material' => $material,
+                                'jasa' => $jasa,
+                                'pokok' => $pokok,
+                                'service_ke' => $row[$colMap['service ke-']] ?? null,
+                                'tgl_beli' => ($row[$colMap['tgl beli']] ?? null) . '' . (isset($colMap['bulan beli']) ? ('/' . $row[$colMap['bulan beli']]) : null) . '' . (isset($colMap['tahun beli']) ? ('/' . $row[$colMap['tahun beli']]) : null),
+                                'tgl_service' => $row[$colMap['tgl service']] ?? null,
+                                'km' => $row[$colMap['km']] ?? null,
+                                'ket' => $ket,
                             ];
                         } else {
                         }
@@ -375,7 +380,7 @@ class ExportReportKpb extends Command
             } catch (\Throwable $e) {
                 $this->error("Gagal baca file {$label} {$file->getFilename()}: " . $e->getMessage());
             }
-            $this->info("Time taken: ".(microtime(true) - $start)." sec");
+            $this->info("Time taken: " . (microtime(true) - $start) . " sec");
         }
         return $rowsData;
     }
@@ -398,9 +403,9 @@ class ExportReportKpb extends Command
         $ahassList = $ahassListCache;
 
         // Jadikan collection biar gampang filter
-        $fisikApp   = collect($fisikApproved);
+        $fisikApp = collect($fisikApproved);
         $digitalApp = collect($digitalApproved);
-        $fisikRej   = collect($fisikRejected);
+        $fisikRej = collect($fisikRejected);
         $digitalRej = collect($digitalRejected);
 
         $no = 1;
@@ -410,9 +415,9 @@ class ExportReportKpb extends Command
 
             $kode = $ahass->kode_ahass;
 
-            $fisikA   = $fisikApp->where('kode_ahass', $kode);
+            $fisikA = $fisikApp->where('kode_ahass', $kode);
             $digitalA = $digitalApp->where('kode_ahass', $kode);
-            $fisikR   = $fisikRej->where('kode_ahass', $kode);
+            $fisikR = $fisikRej->where('kode_ahass', $kode);
             $digitalR = $digitalRej->where('kode_ahass', $kode);
             $sheetName1 = 'DATA REJECTED FISIK';
             $sheetName2 = 'DATA REJECTED DIGITAL';
@@ -425,8 +430,8 @@ class ExportReportKpb extends Command
 
                 // 'jumlah_fisik' => (int) (($fisikA?->count() ?? 0) + ($fisikR?->count() ?? 0)),
                 // 'amount_fisik'  => (int) $fisikA->sum('pokok') + $fisikR->sum('pokok'),
-                'jumlah_fisik'  => '=(I' . ($index + 3) . '+M' . ($index + 3) . ')',
-                'amount_fisik'  => '=(J' . ($index + 3) . '+N' . ($index + 3) . ')',
+                'jumlah_fisik' => '=(I' . ($index + 3) . '+M' . ($index + 3) . ')',
+                'amount_fisik' => '=(J' . ($index + 3) . '+N' . ($index + 3) . ')',
 
                 // 'jumlah_digital' => (int) $digitalA->count() + $digitalR->count(),
                 // 'amount_digital' => (int) $digitalA->sum('pokok') + $digitalR->sum('pokok'),
@@ -448,8 +453,8 @@ class ExportReportKpb extends Command
 
                 // 'jumlah_fisik_total'  => (int) $fisikA->count(),
                 // 'amount_fisik_total'  => (int) $fisikA->sum('pokok'),
-                'jumlah_fisik_total'  => '=COUNTIF(\'' . $sheetName3 . '\'!D2:D' . (count($fisikApp) + 3) . ',"' . $kode . '")',
-                'amount_fisik_total'  => '=SUMIF(\'' . $sheetName3 . '\'!D2:D' . (count($fisikApp) + 3) . ', "' . $kode . '", \'' . $sheetName3 . '\'!I2:I' . (count($fisikApp) + 3) . ')',
+                'jumlah_fisik_total' => '=COUNTIF(\'' . $sheetName3 . '\'!D2:D' . (count($fisikApp) + 3) . ',"' . $kode . '")',
+                'amount_fisik_total' => '=SUMIF(\'' . $sheetName3 . '\'!D2:D' . (count($fisikApp) + 3) . ', "' . $kode . '", \'' . $sheetName3 . '\'!I2:I' . (count($fisikApp) + 3) . ')',
 
                 // 'jumlah_digital_total' => (int) $digitalA->count(),
                 // 'amount_digital_total' => (int) $digitalA->sum('pokok'),
@@ -467,7 +472,8 @@ class ExportReportKpb extends Command
      */
     private function cleanValue($val): ?string
     {
-        if (empty($val)) return null;
+        if (empty($val))
+            return null;
         $val = preg_replace('/REKAP KPB\s*/i', '', $val);
         return trim($val);
     }
