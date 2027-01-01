@@ -41,6 +41,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [RekapKpbController::class, 'index'])->name('index');
         Route::get('/dashboard', [RekapKpbController::class, 'dashboard'])->name('dashboard');
         Route::get('/dashboard/data', [RekapKpbController::class, 'dashboardData'])->name('dashboard.data');
+        Route::get('/dashboard/comparison', [RekapKpbController::class, 'dashboardComparisonData'])->name('dashboard.comparison');
         Route::get('/dashboard/ahass-detail', [RekapKpbController::class, 'dashboardAhassDetail'])->name('dashboard.ahass-detail');
     });
     Route::prefix('cek-kpb')->name('cek-kpb.')->group(function () {

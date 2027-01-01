@@ -410,11 +410,21 @@ class RekapKpbController extends Controller
 
     public function dashboard()
     {
-        $years = DatabaseFallback::run(fn () => RekapKpb::query()
+        $rekapYears = DatabaseFallback::run(fn () => RekapKpb::query()
             ->whereNotNull('ttpk_date')
             ->selectRaw('DISTINCT EXTRACT(YEAR FROM ttpk_date)::int AS year')
-            ->orderByDesc('year')
             ->pluck('year'), collect());
+
+        $fakturYears = DatabaseFallback::run(fn () => FakturPajakKpb::query()
+            ->whereNotNull('tgl_ttpk')
+            ->selectRaw('DISTINCT EXTRACT(YEAR FROM tgl_ttpk)::int AS year')
+            ->pluck('year'), collect());
+
+        $years = $rekapYears->merge($fakturYears)
+            ->filter()
+            ->unique()
+            ->sortDesc()
+            ->values();
 
         if ($years->isEmpty()) {
             $years = collect([Carbon::now()->year]);
@@ -678,6 +688,286 @@ class RekapKpbController extends Controller
                 $query->where(function ($q) use ($motorCodes) {
                     foreach ($motorCodes as $code) {
                         $q->orWhere('rekap_kpbs.engine', 'ILIKE', "{$code}%");
+                    }
+                });
+            }
+        }
+    }
+
+    public function dashboardComparisonData(Request $request)
+    {
+        $year = (int) $request->input('year', Carbon::now()->year);
+        $startDate = sprintf('%04d-01-01', $year);
+        $endDate   = sprintf('%04d-01-01', $year + 1);
+
+        $claimKey = "UPPER(TRIM(COALESCE(faktur_pajak_kpbs.no_mesin, ''))) || '|' || UPPER(RIGHT(TRIM(COALESCE(faktur_pajak_kpbs.no_skpb, '')), 1))";
+        $statusNorm = "LOWER(TRIM(COALESCE(faktur_pajak_kpbs.status_kpb, '')))";
+
+        // Query 1: Rekap KPB monthly aggregates
+        $rekapRaw = DatabaseFallback::run(function () use ($request, $startDate, $endDate) {
+            $query = RekapKpb::query()
+                ->whereNotNull('rekap_kpbs.ttpk_date')
+                ->where('rekap_kpbs.ttpk_date', '>=', $startDate)
+                ->where('rekap_kpbs.ttpk_date', '<', $endDate);
+
+            $this->applyDashboardFilters($query, $request, false);
+
+            return $query
+                ->selectRaw('EXTRACT(MONTH FROM rekap_kpbs.ttpk_date)::int AS month_num')
+                ->selectRaw("COUNT(*) FILTER (WHERE rekap_kpbs.status_description = 'Dibayar AHM') AS rekap_dibayar")
+                ->selectRaw("COUNT(*) FILTER (WHERE rekap_kpbs.status_description = 'Tidak Dibayar') AS rekap_ditolak")
+                ->groupByRaw('EXTRACT(MONTH FROM rekap_kpbs.ttpk_date)::int')
+                ->orderByRaw('month_num ASC')
+                ->get()
+                ->keyBy('month_num');
+        }, collect());
+
+        // Query 2: Faktur Pajak KPB monthly aggregates (both Unique Claims & Total Rows)
+        $fakturRaw = DatabaseFallback::run(function () use ($request, $startDate, $endDate, $claimKey, $statusNorm) {
+            $query = FakturPajakKpb::query()
+                ->whereNotNull('faktur_pajak_kpbs.tgl_ttpk')
+                ->where('faktur_pajak_kpbs.tgl_ttpk', '>=', $startDate)
+                ->where('faktur_pajak_kpbs.tgl_ttpk', '<', $endDate);
+
+            $this->applyFakturPajakDashboardFilters($query, $request);
+
+            return $query
+                ->selectRaw('EXTRACT(MONTH FROM faktur_pajak_kpbs.tgl_ttpk)::int AS month_num')
+                ->selectRaw("COUNT(*) FILTER (WHERE {$statusNorm} = 'complete') AS fp_rows_dibayar")
+                ->selectRaw("COUNT(*) FILTER (WHERE {$statusNorm} = 'ditolak ahm') AS fp_rows_ditolak_ahm")
+                ->selectRaw("COUNT(*) FILTER (WHERE {$statusNorm} = 'ditolak md') AS fp_rows_ditolak_md")
+                ->selectRaw("COUNT(*) FILTER (WHERE {$statusNorm} = 'diproses md') AS fp_rows_diproses_md")
+                ->selectRaw("COUNT(*) FILTER (WHERE {$statusNorm} = 'download sap') AS fp_rows_download_sap")
+                ->selectRaw("COUNT(*) FILTER (WHERE {$statusNorm} = 'download skpb') AS fp_rows_download_skpb")
+                ->selectRaw("COUNT(*) FILTER (WHERE {$statusNorm} NOT IN ('complete', 'ditolak ahm', 'ditolak md', 'diproses md', 'download sap', 'download skpb')) AS fp_rows_lainnya")
+                ->selectRaw("COUNT(DISTINCT ({$claimKey})) FILTER (WHERE {$statusNorm} = 'complete') AS fp_unique_dibayar")
+                ->selectRaw("COUNT(DISTINCT ({$claimKey})) FILTER (WHERE {$statusNorm} = 'ditolak ahm') AS fp_unique_ditolak_ahm")
+                ->selectRaw("COUNT(DISTINCT ({$claimKey})) FILTER (WHERE {$statusNorm} = 'ditolak md') AS fp_unique_ditolak_md")
+                ->selectRaw("COUNT(DISTINCT ({$claimKey})) FILTER (WHERE {$statusNorm} = 'diproses md') AS fp_unique_diproses_md")
+                ->selectRaw("COUNT(DISTINCT ({$claimKey})) FILTER (WHERE {$statusNorm} = 'download sap') AS fp_unique_download_sap")
+                ->selectRaw("COUNT(DISTINCT ({$claimKey})) FILTER (WHERE {$statusNorm} = 'download skpb') AS fp_unique_download_skpb")
+                ->selectRaw("COUNT(DISTINCT ({$claimKey})) FILTER (WHERE {$statusNorm} NOT IN ('complete', 'ditolak ahm', 'ditolak md', 'diproses md', 'download sap', 'download skpb')) AS fp_unique_lainnya")
+                ->groupByRaw('EXTRACT(MONTH FROM faktur_pajak_kpbs.tgl_ttpk)::int')
+                ->orderByRaw('month_num ASC')
+                ->get()
+                ->keyBy('month_num');
+        }, collect());
+
+        // Query 3: Full status_kpb breakdown (rows & unique) for Donut chart
+        $statusBreakdown = DatabaseFallback::run(function () use ($request, $startDate, $endDate, $claimKey) {
+            $query = FakturPajakKpb::query()
+                ->whereNotNull('faktur_pajak_kpbs.tgl_ttpk')
+                ->where('faktur_pajak_kpbs.tgl_ttpk', '>=', $startDate)
+                ->where('faktur_pajak_kpbs.tgl_ttpk', '<', $endDate);
+
+            $this->applyFakturPajakDashboardFilters($query, $request);
+
+            $labelExpr = "COALESCE(NULLIF(TRIM(faktur_pajak_kpbs.status_kpb), ''), 'Tanpa Status (NULL)')";
+
+            return $query
+                ->selectRaw("{$labelExpr} AS status_label")
+                ->selectRaw('COUNT(*)::int AS row_count')
+                ->selectRaw("COUNT(DISTINCT ({$claimKey}))::int AS unique_count")
+                ->groupByRaw($labelExpr)
+                ->orderByDesc('row_count')
+                ->get()
+                ->map(fn ($item) => [
+                    'status' => $item->status_label,
+                    'rows'   => (int) $item->row_count,
+                    'unique' => (int) $item->unique_count,
+                ])
+                ->values();
+        }, collect());
+
+        // Query 4: Detect claims whose Jasa & Material rows have conflicting status_kpb
+        $conflictClaimsCount = DatabaseFallback::run(function () use ($request, $startDate, $endDate, $claimKey, $statusNorm) {
+            $sub = FakturPajakKpb::query()
+                ->whereNotNull('faktur_pajak_kpbs.tgl_ttpk')
+                ->where('faktur_pajak_kpbs.tgl_ttpk', '>=', $startDate)
+                ->where('faktur_pajak_kpbs.tgl_ttpk', '<', $endDate);
+
+            $this->applyFakturPajakDashboardFilters($sub, $request);
+
+            $sub->selectRaw("({$claimKey}) AS claim_key")
+                ->groupByRaw("({$claimKey})")
+                ->havingRaw("COUNT(DISTINCT ({$statusNorm})) > 1");
+
+            return (int) \Illuminate\Support\Facades\DB::query()
+                ->fromSub($sub, 'conflicts')
+                ->count();
+        }, 0);
+
+        $monthNames = [
+            1  => ['short' => 'Jan', 'full' => 'Januari'],
+            2  => ['short' => 'Feb', 'full' => 'Februari'],
+            3  => ['short' => 'Mar', 'full' => 'Maret'],
+            4  => ['short' => 'Apr', 'full' => 'April'],
+            5  => ['short' => 'Mei', 'full' => 'Mei'],
+            6  => ['short' => 'Jun', 'full' => 'Juni'],
+            7  => ['short' => 'Jul', 'full' => 'Juli'],
+            8  => ['short' => 'Agu', 'full' => 'Agustus'],
+            9  => ['short' => 'Sep', 'full' => 'September'],
+            10 => ['short' => 'Okt', 'full' => 'Oktober'],
+            11 => ['short' => 'Nov', 'full' => 'November'],
+            12 => ['short' => 'Des', 'full' => 'Desember'],
+        ];
+
+        $labels = [];
+        $fullMonthNames = [];
+        $rekap = ['dibayar' => [], 'ditolak' => [], 'total_dibayar' => 0, 'total_ditolak' => 0];
+        $emptyFp = [
+            'dibayar' => [], 'ditolak_ahm' => [], 'ditolak_md' => [],
+            'diproses_md' => [], 'download_sap' => [], 'download_skpb' => [], 'lainnya' => [],
+            'total_dibayar' => 0, 'total_ditolak_ahm' => 0, 'total_ditolak_md' => 0,
+            'total_diproses_md' => 0, 'total_download_sap' => 0, 'total_download_skpb' => 0,
+            'total_lainnya' => 0, 'total_proses' => 0, 'total_all' => 0,
+        ];
+        $fakturUnique = $emptyFp;
+        $fakturRows = $emptyFp;
+
+        for ($m = 1; $m <= 12; $m++) {
+            $rItem = $rekapRaw->get($m);
+            $fItem = $fakturRaw->get($m);
+
+            $rd = (int) ($rItem->rekap_dibayar ?? 0);
+            $rr = (int) ($rItem->rekap_ditolak ?? 0);
+
+            $fuDibayar       = (int) ($fItem->fp_unique_dibayar ?? 0);
+            $fuDitolakAhm    = (int) ($fItem->fp_unique_ditolak_ahm ?? 0);
+            $fuDitolakMd     = (int) ($fItem->fp_unique_ditolak_md ?? 0);
+            $fuDiprosesMd    = (int) ($fItem->fp_unique_diproses_md ?? 0);
+            $fuDownloadSap   = (int) ($fItem->fp_unique_download_sap ?? 0);
+            $fuDownloadSkpb  = (int) ($fItem->fp_unique_download_skpb ?? 0);
+            $fuLainnya       = (int) ($fItem->fp_unique_lainnya ?? 0);
+            $fuProsesSum     = $fuDiprosesMd + $fuDownloadSap + $fuDownloadSkpb + $fuLainnya;
+
+            $frDibayar       = (int) ($fItem->fp_rows_dibayar ?? 0);
+            $frDitolakAhm    = (int) ($fItem->fp_rows_ditolak_ahm ?? 0);
+            $frDitolakMd     = (int) ($fItem->fp_rows_ditolak_md ?? 0);
+            $frDiprosesMd    = (int) ($fItem->fp_rows_diproses_md ?? 0);
+            $frDownloadSap   = (int) ($fItem->fp_rows_download_sap ?? 0);
+            $frDownloadSkpb  = (int) ($fItem->fp_rows_download_skpb ?? 0);
+            $frLainnya       = (int) ($fItem->fp_rows_lainnya ?? 0);
+            $frProsesSum     = $frDiprosesMd + $frDownloadSap + $frDownloadSkpb + $frLainnya;
+
+            $labels[] = $monthNames[$m]['short'];
+            $fullMonthNames[] = $monthNames[$m]['full'];
+
+            $rekap['dibayar'][] = $rd;
+            $rekap['ditolak'][] = $rr;
+            $rekap['total_dibayar'] += $rd;
+            $rekap['total_ditolak'] += $rr;
+
+            $fakturUnique['dibayar'][]       = $fuDibayar;
+            $fakturUnique['ditolak_ahm'][]   = $fuDitolakAhm;
+            $fakturUnique['ditolak_md'][]    = $fuDitolakMd;
+            $fakturUnique['diproses_md'][]   = $fuDiprosesMd;
+            $fakturUnique['download_sap'][]  = $fuDownloadSap;
+            $fakturUnique['download_skpb'][] = $fuDownloadSkpb;
+            $fakturUnique['lainnya'][]       = $fuLainnya;
+            $fakturUnique['total_dibayar']       += $fuDibayar;
+            $fakturUnique['total_ditolak_ahm']   += $fuDitolakAhm;
+            $fakturUnique['total_ditolak_md']    += $fuDitolakMd;
+            $fakturUnique['total_diproses_md']   += $fuDiprosesMd;
+            $fakturUnique['total_download_sap']  += $fuDownloadSap;
+            $fakturUnique['total_download_skpb'] += $fuDownloadSkpb;
+            $fakturUnique['total_lainnya']       += $fuLainnya;
+            $fakturUnique['total_proses']        += $fuProsesSum;
+            $fakturUnique['total_all']           += ($fuDibayar + $fuDitolakAhm + $fuDitolakMd + $fuProsesSum);
+
+            $fakturRows['dibayar'][]       = $frDibayar;
+            $fakturRows['ditolak_ahm'][]   = $frDitolakAhm;
+            $fakturRows['ditolak_md'][]    = $frDitolakMd;
+            $fakturRows['diproses_md'][]   = $frDiprosesMd;
+            $fakturRows['download_sap'][]  = $frDownloadSap;
+            $fakturRows['download_skpb'][] = $frDownloadSkpb;
+            $fakturRows['lainnya'][]       = $frLainnya;
+            $fakturRows['total_dibayar']       += $frDibayar;
+            $fakturRows['total_ditolak_ahm']   += $frDitolakAhm;
+            $fakturRows['total_ditolak_md']    += $frDitolakMd;
+            $fakturRows['total_diproses_md']   += $frDiprosesMd;
+            $fakturRows['total_download_sap']  += $frDownloadSap;
+            $fakturRows['total_download_skpb'] += $frDownloadSkpb;
+            $fakturRows['total_lainnya']       += $frLainnya;
+            $fakturRows['total_proses']        += $frProsesSum;
+            $fakturRows['total_all']           += ($frDibayar + $frDitolakAhm + $frDitolakMd + $frProsesSum);
+        }
+
+        return response()->json([
+            'year'                  => $year,
+            'labels'                => $labels,
+            'month_names'           => $fullMonthNames,
+            'rekap'                 => $rekap,
+            'faktur'                => [
+                'unique' => $fakturUnique,
+                'rows'   => $fakturRows,
+            ],
+            'status_breakdown'      => $statusBreakdown,
+            'conflict_claims_count' => $conflictClaimsCount,
+            'db_offline'            => DatabaseFallback::isOffline(),
+        ]);
+    }
+
+    private function applyFakturPajakDashboardFilters($query, Request $request): void
+    {
+        $kategoriDealer = $request->input('kategori_dealer', []);
+        if (!is_array($kategoriDealer)) {
+            $kategoriDealer = ($kategoriDealer !== '' && $kategoriDealer !== 'all') ? [$kategoriDealer] : [];
+        }
+        $kategoriDealer = array_values(array_filter($kategoriDealer, fn ($v) => in_array($v, ['dealer', 'so'], true)));
+
+        $jenisDealer = $request->input('jenis_dealer', []);
+        if (!is_array($jenisDealer)) {
+            $jenisDealer = $jenisDealer !== '' ? [$jenisDealer] : [];
+        }
+        $jenisDealer = array_values(array_filter($jenisDealer));
+
+        if (!empty($jenisDealer) || count($kategoriDealer) === 1) {
+            $query->leftJoin('ahass', function ($join) {
+                $join->on('faktur_pajak_kpbs.kode_ahass', '=', 'ahass.kode_ahass')
+                    ->whereNull('ahass.deleted_at');
+            });
+        }
+
+        if (count($kategoriDealer) === 1) {
+            if ($kategoriDealer[0] === 'dealer') {
+                $query->whereIn('ahass.jenis_dealer', ['H23', 'H123']);
+            } elseif ($kategoriDealer[0] === 'so') {
+                $query->whereNotIn('ahass.jenis_dealer', ['H23', 'H123']);
+            }
+        }
+
+        if (!empty($jenisDealer)) {
+            $query->whereIn('ahass.jenis_dealer', $jenisDealer);
+        }
+
+        $serviceIds = $request->input('service_id', []);
+        if (!is_array($serviceIds)) {
+            $serviceIds = ($serviceIds !== '' && $serviceIds !== 'all') ? [$serviceIds] : [];
+        }
+        $suffixMap = ['1' => 'A', '2' => 'B', '3' => 'C', '4' => 'D'];
+        $suffixes = [];
+        foreach ($serviceIds as $sid) {
+            $sidKey = (string) $sid;
+            if (isset($suffixMap[$sidKey])) {
+                $suffixes[] = $suffixMap[$sidKey];
+            }
+        }
+        if (!empty($suffixes)) {
+            $query->whereIn(\Illuminate\Support\Facades\DB::raw("UPPER(RIGHT(TRIM(COALESCE(faktur_pajak_kpbs.no_skpb, '')), 1))"), $suffixes);
+        }
+
+        $typeMotors = $request->input('type_motor', []);
+        if (!is_array($typeMotors)) {
+            $typeMotors = $typeMotors !== '' ? [$typeMotors] : [];
+        }
+        $typeMotors = array_values(array_filter($typeMotors));
+        if (!empty($typeMotors)) {
+            $motorCodes = Motor::whereIn('type_motor', $typeMotors)->pluck('kode_nosin')->filter()->unique()->values();
+            if ($motorCodes->isNotEmpty()) {
+                $query->where(function ($q) use ($motorCodes) {
+                    foreach ($motorCodes as $code) {
+                        $q->orWhere('faktur_pajak_kpbs.no_mesin', 'ILIKE', "{$code}%");
                     }
                 });
             }
