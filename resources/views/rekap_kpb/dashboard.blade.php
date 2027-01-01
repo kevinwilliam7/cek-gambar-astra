@@ -35,8 +35,8 @@
             </div>
             <!-- End Header -->
 
-            <!-- Dashboard Tabs -->
-            <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Tab Dashboard">
+            <!-- Dashboard Tabs (disembunyikan sementara) -->
+            <div class="hidden flex-wrap items-center gap-2" role="tablist" aria-label="Tab Dashboard">
                 <button type="button" id="tab-btn-kpb" role="tab" aria-selected="true" aria-controls="tab-panel-kpb"
                     data-dash-tab="kpb"
                     class="dash-tab-btn cursor-pointer inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white text-slate-900 px-4 py-2 text-xs font-semibold shadow-sm transition-all">
@@ -47,7 +47,7 @@
                 </button>
                 <button type="button" id="tab-btn-comparison" role="tab" aria-selected="false" aria-controls="tab-panel-comparison"
                     data-dash-tab="comparison"
-                    class="dash-tab-btn cursor-pointer inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 px-4 py-2 text-xs font-semibold backdrop-blur-sm transition-all">
+                    class="dash-tab-btn hidden cursor-pointer items-center gap-2 rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 px-4 py-2 text-xs font-semibold backdrop-blur-sm transition-all">
                     <svg class="size-4 text-sky-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
                     </svg>
